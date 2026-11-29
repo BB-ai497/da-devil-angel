@@ -374,6 +374,16 @@
     .safety-list .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .safety-list a.btn { text-decoration: none; padding: 10px 16px; font-size: .78rem; }
 
+    /* ---------- Sprint 02: 대시보드 타로 일러스트 카드 ---------- */
+    .bp-art { align-self: center; width: min(190px, 62%); }
+    .bp-art .tag { font-family: 'IBM Plex Mono', monospace; font-size: .6rem; letter-spacing: .2em; margin-bottom: 6px; }
+    .bp-art .tag.d { color: var(--gold); }
+    .bp-art .tag.a { color: var(--silver); text-align: right; }
+    .bp-art .frame { border: 1px solid var(--line-faint); background: #000; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
+    .bp-art .frame svg { width: 94%; height: 94%; }
+    .bp-art .frame svg * { vector-effect: non-scaling-stroke; }
+    @media (max-width: 860px) { .bp-art { width: min(170px, 56%); } }
+
     /* ---------- Footer ---------- */
     .foot { border-top: 1px solid var(--line-faint); padding: 18px 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .06em; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; line-height: 1.7; }
     .foot .disclaimer { color: var(--ink-pure); font-family: 'Noto Sans KR', sans-serif; font-size: .78rem; }
@@ -585,6 +595,7 @@
         <div class="binder">
           <div class="bpage">
             <div class="kicker">DEVIL PAGE // DARK SIDE</div>
+            <div class="bp-art" data-art="devil"><div class="tag d">XV &middot; THE DEVIL</div><div class="frame"></div></div>
             <h3>도파민 미터</h3>
             <div>
               <div class="meter-row"><span>DOPAMINE LEVEL</span><span id="dopaVal">78%</span></div>
@@ -599,6 +610,7 @@
           </div>
           <div class="bpage">
             <div class="kicker" style="color:var(--silver)">ANGEL PAGE // WHITE SIDE</div>
+            <div class="bp-art" data-art="angel"><div class="tag a">XIV &middot; THE ANGEL</div><div class="frame"></div></div>
             <h3>0.5초 마이크로 미션</h3>
             <ul class="missions" id="missionList"></ul>
             <div class="quote angelq" id="angelQuote"></div>
@@ -1165,7 +1177,7 @@
       const t = c.currentTime;
       const out = c.createGain();
       out.gain.setValueAtTime(0.0001, t);
-      out.gain.exponentialRampToValueAtTime(0.16, t + 2.5);
+      out.gain.exponentialRampToValueAtTime(0.26, t + 2.5);
       const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140; lp.Q.value = 3;
       const nodes = [];
       [['sine', 41.2, 1], ['sawtooth', 41.6, 0.3], ['sine', 61.7, 0.22], ['triangle', 82.4, 0.08]].forEach(([type, f, a]) => {
@@ -1174,7 +1186,7 @@
         o.connect(g); g.connect(lp); o.start(t); nodes.push(o);
       });
       const lfo = c.createOscillator(), lg = c.createGain();
-      lfo.frequency.value = 0.14; lg.gain.value = 0.05;
+      lfo.frequency.value = 0.14; lg.gain.value = 0.08;
       lfo.connect(lg); lg.connect(out.gain); lfo.start(t); nodes.push(lfo);
       const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -1212,7 +1224,7 @@
       if (state.sound) sfxStamp(); else muteAll();
     }
 
-    /* ===== 악마 TTS: 극단적 중저음 (Pitch 0.35 / Rate 0.85) ===== */
+    /* ===== 악마 TTS: 극단적 중저음 (Pitch 0.25 / Rate 0.85) ===== */
     let koVoice = null, koVoiceAny = null;
     function pickVoice() {
       try {
@@ -1232,7 +1244,7 @@
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'ko-KR';
-        u.pitch = (opts && opts.pitch != null) ? opts.pitch : 0.35;
+        u.pitch = (opts && opts.pitch != null) ? opts.pitch : 0.25;
         u.rate = (opts && opts.rate != null) ? opts.rate : 0.85;
         const vv = (opts && opts.calm) ? koVoiceAny : koVoice;
         if (vv) u.voice = vv;
@@ -1943,6 +1955,16 @@
         });
       } catch (err) { console.error('tilt init failed', err); }
     }
+    /* 온보딩 카드의 선화를 대시보드 두 페이지에 그대로 복제(같은 그림, 같은 1px 선) */
+    function initPageArt() {
+      try {
+        [['devil', '#personaDevil .art svg'], ['angel', '#personaAngel .art svg']].forEach(function (p) {
+          const src = document.querySelector(p[1]), host = document.querySelector('.bp-art[data-art="' + p[0] + '"] .frame');
+          if (!src || !host) return;
+          host.innerHTML = src.outerHTML.replace(/id="fe"/g, 'id="fe2"').replace(/href="#fe"/g, 'href="#fe2"');
+        });
+      } catch (err) { console.error('page art init failed', err); }
+    }
     function flipRing(r) {
       r.classList.remove('flip'); void r.offsetWidth; r.classList.add('flip');
       setTimeout(() => r.classList.remove('flip'), 520);
@@ -1958,6 +1980,7 @@
       } catch (err) { console.error('rings init failed', err); }
     }
     initRings();
+    initPageArt();
     initTilt();
     updateSoundUI();
     applyMode();
