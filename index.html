@@ -313,6 +313,51 @@
     @keyframes ringFlip { 0% { transform: perspective(200px) rotateY(0); } 50% { transform: perspective(200px) rotateY(72deg); } 100% { transform: perspective(200px) rotateY(0); } }
     .persona .art svg * { vector-effect: non-scaling-stroke; }
 
+    /* ---------- Tarot / Zine card UI ---------- */
+    .tarot { position: relative; transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease; transform-style: preserve-3d; will-change: transform; }
+    .tarot::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(212,175,55,.28); border-radius: inherit; pointer-events: none; }
+    .tarot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.10), transparent 55%); }
+    .tarot:hover { box-shadow: 0 30px 55px rgba(0,0,0,.95), 0 0 0 1px rgba(212,175,55,.5); }
+    .tarot:hover::after { opacity: 1; }
+    .persona.tarot { border-radius: 14px; }
+    .mcard.tarot::before, .panel.tarot::before { border-radius: 8px; }
+
+    /* ---------- Devil avatar states (ringing / accept / reject) ---------- */
+    #callBox .avatar { width: 116px; height: 116px; border-radius: 50%; border: 1px solid var(--burgundy-line); margin: 0 auto 8px; font-size: 1rem; background: radial-gradient(circle at 50% 40%, #1a0a0e, #000 70%); display: block; position: relative; transition: filter .6s ease, transform .6s ease, opacity .6s ease; }
+    #callBox .avatar svg { width: 100%; height: 100%; overflow: visible; }
+    #callBox .avatar svg * { vector-effect: non-scaling-stroke; }
+    #callBox .f-angry, #callBox .f-sad, #callBox .aura, #callBox .smoke { display: none; }
+    #callBox[data-state="accept"] .f-neutral, #callBox[data-state="reject"] .f-neutral { display: none; }
+    #callBox[data-state="accept"] .f-angry, #callBox[data-state="reject"] .f-sad { display: inline; }
+    #callBox[data-state="accept"] .aura { display: inline; }
+    #callBox[data-state="reject"] .smoke { display: inline; }
+    #callBox[data-state="accept"] .avatar { border-color: #FF2E54; filter: drop-shadow(0 0 8px #A3142E) drop-shadow(0 0 22px rgba(255,46,84,.55)); animation: auraPulse 1.4s ease-in-out infinite; }
+    #callBox[data-state="accept"] .crown { animation: crownGlow 1.2s ease-in-out infinite; }
+    #callBox[data-state="reject"] .avatar { border-color: #333; filter: grayscale(1) blur(1.2px); opacity: .6; transform: translateY(8px) scale(.94); background: radial-gradient(circle at 50% 80%, #2a2a2a, #000 70%); }
+    #callBox[data-state="reject"] .figure { opacity: .5; }
+    #callBox[data-state="idle"] .avatar { opacity: .75; }
+    #callBox .aura .rot { transform-origin: 60px 60px; animation: spinAura 9s linear infinite; }
+    #callBox .smoke path { stroke-dasharray: 60; animation: smokeRise 3s ease-in-out infinite; }
+    #callBox .smoke path:nth-child(2) { animation-delay: .8s; }
+    #callBox .smoke path:nth-child(3) { animation-delay: 1.6s; }
+    .mcard[data-state="accept"] { border-color: #FF2E54; box-shadow: 0 0 0 1px #A3142E, 0 0 40px rgba(163,20,46,.45); }
+    .mcard[data-state="reject"] { border-color: #333; filter: saturate(.25); }
+    @keyframes auraPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes crownGlow { 0%,100% { stroke: #D4AF37; } 50% { stroke: #FFD86B; } }
+    @keyframes spinAura { to { transform: rotate(360deg); } }
+    @keyframes smokeRise { 0% { stroke-dashoffset: 60; opacity: 0; } 40% { opacity: .85; } 100% { stroke-dashoffset: -60; opacity: 0; transform: translateY(-10px); } }
+
+    /* ---------- Story line ---------- */
+    .story { border-left: 2px solid var(--gold); padding: 6px 0 6px 16px; margin-bottom: 24px; max-width: 760px; }
+    .story-k { font-family: 'IBM Plex Mono', monospace; font-size: .62rem; letter-spacing: .16em; color: var(--gold); margin-bottom: 6px; }
+    .story-t { font-family: 'Playfair Display', 'Noto Sans KR', serif; font-style: italic; font-size: 1.02rem; line-height: 1.7; color: var(--ink-pure); }
+
+    @media (prefers-reduced-motion: reduce) {
+      #callBox[data-state="accept"] .avatar, #callBox[data-state="accept"] .crown, #callBox .aura .rot, #callBox .smoke path { animation: none; }
+      .tarot { transition: none; }
+    }
+
     /* ---------- Footer ---------- */
     .foot { border-top: 1px solid var(--line-faint); padding: 18px 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .06em; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; line-height: 1.7; }
     .foot .disclaimer { color: var(--ink-pure); font-family: 'Noto Sans KR', sans-serif; font-size: .78rem; }
@@ -552,6 +597,7 @@
       <!-- ============ PAGE 02 ============ -->
       <section class="view" id="view2">
         <div class="page-head"><span><span class="dot"></span>ARCHIVE: 02 // BINDER DASHBOARD</span><span id="p2Welcome"></span></div>
+        <div class="story" id="story2"></div>
         <div class="binder">
           <div class="bpage">
             <div class="kicker">DEVIL PAGE // DARK SIDE</div>
@@ -589,6 +635,7 @@
       <!-- ============ PAGE 03 ============ -->
       <section class="view" id="view3">
         <div class="page-head"><span><span class="dot"></span>ARCHIVE: 03 // INTERACTIVE MENTAL SHIELD</span><span>SYSTEM ACTIVE [SECURE_LAYER]</span></div>
+        <div class="story" id="story3"></div>
         <div class="p3-grid">
           <div class="mcard">
             <span class="mtag">MODAL_01 // 0.5S MISSION STAMP</span>
@@ -614,7 +661,34 @@
             <h3 style="color:var(--rose-gold)">악마의 진심 수신 <svg class="ic"><use href="#i-phone"/></svg></h3>
             <p class="desc">발신자: <b style="color:var(--gold)">악마의 진심 (Devil's Call)</b>. 촌데레 팩폭 직통 라이브 통화 인터페이스.</p>
             <div class="mbody call ringing" id="callBox">
-              <div class="avatar"><svg class="ic"><use href="#i-sad"/></svg></div>
+              <div class="avatar" id="devilAvatar">
+                <svg viewBox="0 0 120 120" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="통화 상태에 따라 표정이 변하는 악마 아바타">
+                  <g class="aura" stroke="#A3142E">
+                    <circle class="rot" cx="60" cy="60" r="54" stroke-dasharray="3 5"/>
+                    <circle cx="60" cy="60" r="46" stroke-opacity=".6"/>
+                    <path d="M60 2 V14 M60 106 V118 M2 60 H14 M106 60 H118 M19 19 l8 8 M93 93 l8 8 M101 19 l-8 8 M27 93 l-8 8"/>
+                  </g>
+                  <g class="smoke" stroke="#8a8a93">
+                    <path d="M46 100 C34 82 54 72 44 52"/>
+                    <path d="M60 104 C72 84 54 74 66 48"/>
+                    <path d="M74 100 C86 86 70 72 80 54"/>
+                  </g>
+                  <g class="figure">
+                    <g class="crown" stroke="#D4AF37">
+                      <path d="M38 46 Q60 36 86 46"/>
+                      <path d="M38 46 L34 26 L46 38 L50 18 L58 36 L64 14 L70 36 L78 20 L82 38 L92 28 L86 46"/>
+                    </g>
+                    <g stroke="#EDE7DC">
+                      <path d="M60 38 C44 38 38 58 42 72 C46 88 54 98 60 98 C66 98 74 88 78 72 C82 58 76 38 60 38 Z"/>
+                      <path d="M60 38 L60 98"/>
+                      <path d="M46 54 Q52 50 57 54"/>
+                      <g class="f-neutral"><path d="M47 62 Q52 57 57 62 M65 62 Q70 59 75 62 M50 82 Q58 90 70 80"/></g>
+                      <g class="f-angry" stroke="#FF2E54"><path d="M44 53 L58 61 M76 53 L62 61 M47 65 L56 65 M64 65 L73 65 M49 85 L54 80 L59 85 L64 80 L69 85 L73 81"/></g>
+                      <g class="f-sad"><path d="M45 59 L57 53 M75 59 L63 53 M47 64 Q52 68 57 64 M65 64 Q70 68 75 64 M50 87 Q60 78 70 87 M52 70 q-2 6 0 9"/></g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
               <div class="kicker" id="callKicker">INCOMING SECURE TRANSMISSION</div>
               <div class="line" id="callLine"></div>
               <div class="actions" id="callActions">
@@ -626,7 +700,7 @@
                 <button type="button" class="btn" id="micBtn" onclick="toggleMic()"><svg class="ic"><use href="#i-mic"/></svg><span>MIC</span></button>
                 <input id="callText" class="call-text" type="text" maxlength="80" placeholder="직접 입력 후 Enter" aria-label="악마에게 말하기" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCallText();}" />
                 <button type="button" class="btn" onclick="sendCallText()">SEND</button>
-                <button type="button" class="btn" onclick="endCall('ENDED')">종료</button>
+                <button type="button" class="btn" onclick="hangup()">종료</button>
               </div>
               <div class="mic-status" id="micStatus" aria-live="polite"></div>
               <div class="log" id="callLog"></div>
@@ -647,6 +721,7 @@
         <h2 class="page-title" style="margin-top:8px">D&amp;A 챌린지 기간 및 보상 설계</h2>
         <p class="page-lead">시간을 조율하고 대가를 선택하십시오. 어두운 절제 속에서 피어나는 성취의 기록을 위한 아카이브 설정을 시작합니다.</p>
 
+        <div class="story" id="story4" style="margin-top:26px"></div>
         <div class="section-label"><h2>01. 기간 설정 (D-Day Duration)</h2><span>SELECT ONE PROTOCOL</span></div>
         <div class="proto-grid" id="protoGrid">
           <button type="button" class="proto on" data-d="7" onclick="setDuration('7')"><span class="pt">01 // PROTOCOL</span><span class="radio"></span><div class="big">7일</div><div class="sub">스프린트</div></button>
@@ -679,6 +754,7 @@
         <div class="page-head"><span><span class="dot"></span>ARCHIVE: 05 // ARCHIVE CHAMBER</span><span id="p5Goal"></span></div>
         <h2 class="page-title">아카이브 챔버</h2>
         <p class="page-lead">완료한 미션이 스크랩북으로 쌓입니다. DUAL ZINE 룩북을 미리 보고, 악마의 통화 바이닐을 재생하세요.</p>
+        <div class="story" id="story5"></div>
         <div class="p5-grid">
           <div>
             <div class="section-label" style="margin-top:0"><h2>Scrapbook</h2><span id="scrapCount">0 CLEARED</span></div>
@@ -920,6 +996,7 @@
       });
       $('haloRow').classList.toggle('sealed', !!state.sealedAt);
       $('haloText').textContent = state.sealedAt ? 'HALO STAMP: SEALED ' + fmtTime(state.sealedAt) : 'HALO STAMP: PENDING';
+      renderStory();
     }
     function toggleMission(i) {
       const m = state.missions[i];
@@ -1094,6 +1171,52 @@
         [440, 480].forEach(f => tone(c, { type: 'sine', f0: f, t0, dur: 0.95, gain: 0.11, attack: 0.04, sustain: true, wet: 0.35 }));
       });
     }
+    /* 통화 배경: 낮게 깔리는 오컬트 앰비언트 서브베이스 드론 */
+    let drone = null;
+    function startDrone() {
+      const c = audio(); if (!c || drone) return;
+      const t = c.currentTime;
+      const out = c.createGain();
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.16, t + 2.5);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140; lp.Q.value = 3;
+      const nodes = [];
+      [['sine', 41.2, 1], ['sawtooth', 41.6, 0.3], ['sine', 61.7, 0.22], ['triangle', 82.4, 0.08]].forEach(([type, f, a]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.value = f; g.gain.value = a;
+        o.connect(g); g.connect(lp); o.start(t); nodes.push(o);
+      });
+      const lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 0.14; lg.gain.value = 0.05;
+      lfo.connect(lg); lg.connect(out.gain); lfo.start(t); nodes.push(lfo);
+      const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true;
+      const nf = c.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 110;
+      const ng = c.createGain(); ng.gain.value = 0.5;
+      ns.connect(nf); nf.connect(ng); ng.connect(lp); ns.start(t); nodes.push(ns);
+      lp.connect(out); send(c, out, 0.25);
+      drone = { out, nodes, c };
+    }
+    function stopDrone() {
+      if (!drone) return;
+      const { out, nodes, c } = drone;
+      drone = null;
+      try {
+        const t = c.currentTime;
+        out.gain.cancelScheduledValues(t);
+        out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), t);
+        out.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+        nodes.forEach(n => { try { n.stop(t + 1.3); } catch (e) {} });
+      } catch (e) {}
+    }
+    /* 통화 거절: 가라앉는 저음 */
+    function sfxReject() {
+      const c = audio(); if (!c) return;
+      tone(c, { type: 'sine', f0: 220, f1: 46, dur: 1.1, gain: 0.28, attack: 0.02, wet: 0.5 });
+      tone(c, { type: 'triangle', f0: 110, f1: 40, dur: 1.3, gain: 0.12, wet: 0.6 });
+      noise(c, { type: 'lowpass', dur: 1.0, f0: 800, f1: 90, gain: 0.25, wet: 0.5 });
+    }
     function updateSoundUI() { $('soundBtn').textContent = 'SOUND: ' + (state.sound ? 'ON' : 'OFF'); }
     function toggleSound() {
       state.sound = !state.sound;
@@ -1102,10 +1225,13 @@
       if (state.sound) sfxStamp();
     }
 
-    /* ===== 악마 TTS (Pitch 0.85 / Rate 1.15) ===== */
+    /* ===== 악마 TTS: 극단적 중저음 (Pitch 0.38 / Rate 0.85) ===== */
     let koVoice = null;
     function pickVoice() {
-      try { koVoice = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)) || null; } catch (e) {}
+      try {
+        const ko = speechSynthesis.getVoices().filter(v => /ko/i.test(v.lang));
+        koVoice = ko.find(v => /(\bmale\b|injoon|minjun)/i.test(v.name) && !/female/i.test(v.name)) || ko[0] || null;
+      } catch (e) {}
     }
     try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
     function speak(text, onend) {
@@ -1114,7 +1240,7 @@
         if (!('speechSynthesis' in window)) { done(); return; }
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ko-KR'; u.pitch = 0.85; u.rate = 1.15;
+        u.lang = 'ko-KR'; u.pitch = 0.38; u.rate = 0.85;
         if (koVoice) u.voice = koVoice;
         u.onend = done; u.onerror = done;
         speechSynthesis.speak(u);
@@ -1133,13 +1259,12 @@
     ];
 
     /* 3단계 대화: 1차 팩폭 -> 2차 속마음 -> 3차 츤데레 응원 (v = 이름+아/야, n = 이름) */
-    const TSUN = [
-      (n, v) => `어이, ${n}. 솔직히 오늘 버틴 거... 조금 소름 돋게 멋있었다. 이번 한 판은 네가 이겼어. 잘 자.`,
-      (n, v) => `${v}, 인정하긴 싫은데 오늘 네 눈빛은 괜찮았어. 내일도 이 정도만 해. 그럼 내가 할 말이 없어지거든.`,
-      (n, v) => `칭찬 아니야, ${n}. 관찰 결과지. 너는 생각보다 쉽게 부러지지 않아.`,
-      (n, v) => `${v}, 오늘의 승자는 너야. 이긴 사람은 자야 해. 폰은 엎고.`,
-      (n, v) => `...수고했어, ${n}. 한 번만 말한다. 네가 자랑스러워. 끊는다.`
-    ];
+    /* 3단계 몰입형 멘토링: 수신 직후(OPENING) -> 유저 반응(ANCHOR 이후 팩폭/속마음) -> 통화 종료(FAREWELL) */
+    const OPENING = (n, v) => `${v}, 받았네. 징징거리려고 걸었으면 지금 당장 끊어. 하지만 이겨 내려고 걸었으면 내 말 똑똑히 들어.`;
+    const ANCHOR = (n, v) => `솔직히 털어놓는 거 쉽지 않다는 거 알아. 하지만 네 가치를 그따위 억까에 깎아먹지 마. 이번만 특별히 내가 끝까지 들어 줄 테니까 멘탈 잡아.`;
+    const FAREWELL = (n, v) => `...수고했어, ${n}. 한 번만 말한다. 오늘 버틴 네 모습, 아주 조금은 자랑스러웠다. 끊는다.`;
+    const REJECT_LINE = (n, v) => `...너 나중에 후회하지 마라.`;
+    const TSUN = [FAREWELL];
     const DIALOG = {
       stall: {
         1: [
@@ -1200,7 +1325,7 @@
     const STAGE_CHIPS = {
       1: ['그래도 힘들어', '알겠어, 해볼게', '왜 이렇게 차가워'],
       2: ['고마워', '진짜야?', '알겠어, 끌게'],
-      3: ['통화 종료', '한 번 더 혼내줘']
+      3: ['고마워, 끊을게', '통화 종료']
     };
     let callTalking = false, callStep = 0, callCat = 'general';
     const shuffleQueues = new Map(), lastIdx = new Map();
@@ -1264,20 +1389,36 @@
     }
     function userSays(text) {
       text = (text || '').trim();
-      if (!text || !callTimer) return;
+      if (!text || !callTimer || callEnding) return;
       addLog('me', text);
-      if (text === '통화 종료') { endCall('ENDED'); return; }
+      if (text === '통화 종료' || text.includes('끊을게')) { hangup(); return; }
       const cat = classify(text);
       if (cat !== 'fallback' && cat !== 'resolve') callCat = cat;
-      if (callStep >= 3) callStep = 0;          // 3단계 한 사이클이 끝났을 때만 새 사이클 시작
-      callStep += 1;                             // 입력할 때마다 1 -> 2 -> 3 으로 계속 진행
-      const stage = callStep;
+      callStep += 1;
+      const n = displayName(), v = vocative(n);
       const set = DIALOG[callCat] || DIALOG.general;
-      const n = displayName();
-      const line = nextLine(set[stage])(n, vocative(n));
-      devilReply(line, STAGE_CHIPS[stage]);
+      if (callStep === 1) { devilReply(ANCHOR(n, v), STAGE_CHIPS[1]); return; }
+      if (callStep === 2) { devilReply(nextLine(set[1])(n, v), STAGE_CHIPS[2]); return; }
+      if (callStep === 3) { devilReply(nextLine(set[2])(n, v), STAGE_CHIPS[3]); return; }
+      hangup();
     }
-        function sendCallText() {
+    /* 통화 종료: 작별 대사를 들려준 뒤 끊는다 */
+    function hangup() {
+      if (!callTimer || callEnding) return;
+      callEnding = true;
+      stopMic();
+      const n = displayName(), line = FAREWELL(n, vocative(n));
+      addLog('dv', line);
+      $('callLine').textContent = '"' + line + '"';
+      $('callChips').style.display = 'none';
+      $('micRow').style.display = 'none';
+      callTalking = true; refreshCallState();
+      let finished = false;
+      const fin = () => { if (finished) return; finished = true; callEnding = false; endCall('ENDED'); };
+      speak(line, fin);
+      setTimeout(fin, 12000);
+    }
+    function sendCallText() {
       const input = $('callText');
       const v = input.value;
       input.value = '';
@@ -1332,44 +1473,72 @@
 
     /* ===== 통화 수명주기 ===== */
     function setCallState(label) { $('callState').textContent = label; }
+    let callEnding = false, rejectTimer = null;
+    function setAvatarState(st) {
+      const box = $('callBox');
+      box.dataset.state = st;
+      const card = box.closest('.mcard');
+      if (card) card.dataset.state = st;
+    }
     function acceptCall() {
+      if (callTimer || callEnding) return;
+      clearTimeout(rejectTimer);
       sfxConnect();
+      startDrone();
+      setAvatarState('accept');
       $('callBox').classList.remove('ringing');
       $('callKicker').textContent = 'CONNECTED';
       $('callActions').style.display = 'none';
       $('micRow').style.display = 'flex';
       $('callLog').innerHTML = '';
       $('micStatus').textContent = '';
-      callStep = 0; callCat = 'general';
-      callSecs = 0; callTalking = false;
+      callStep = 0; callCat = 'general'; callTalking = false; callSecs = 0;
       clearInterval(callTimer);
       callTimer = setInterval(() => { callSecs++; refreshCallState(); }, 1000);
       setCallState('CONNECTED 00:00');
-      const first = `${vocative(displayName())}, 받았네. 힘듦, 억울, 피곤, 도파민. 한 단어로 말해 봐. 칩이든 마이크든 상관없어.`;
+      const n = displayName(), first = OPENING(n, vocative(n));
       addLog('dv', first);
       $('callLine').textContent = '"' + first + '"';
       setChips(START_CHIPS);
       setTimeout(() => {
-        if (callTimer) { callTalking = true; refreshCallState(); speak(first, () => { callTalking = false; refreshCallState(); }); }
+        if (callTimer && !callEnding) {
+          callTalking = true; refreshCallState();
+          speak(first, () => { callTalking = false; refreshCallState(); });
+        }
       }, 2400);
     }
-    function declineCall() { endCall('DECLINED'); }
+    function declineCall() {
+      if (callTimer || callEnding) return;
+      clearTimeout(rejectTimer);
+      setAvatarState('reject');
+      sfxReject();
+      const n = displayName(), line = REJECT_LINE(n, vocative(n));
+      $('callBox').classList.remove('ringing');
+      $('callKicker').textContent = 'DECLINED';
+      $('callLine').textContent = '"' + line + '"';
+      $('callActions').style.display = 'none';
+      setCallState('DECLINED');
+      speak(line);
+      rejectTimer = setTimeout(resetCall, 5200);
+    }
     function endCall(label) {
       clearInterval(callTimer); callTimer = null;
       stopMic();
-      callTalking = false;
+      stopDrone();
+      callTalking = false; callEnding = false;
       try { speechSynthesis.cancel(); } catch (e) {}
+      setAvatarState('idle');
       $('callBox').classList.remove('ringing');
       $('callKicker').textContent = label;
-      $('callLine').textContent = label === 'DECLINED' ? '"...다시 걸게."' : '"끊는다."';
       $('callActions').style.display = 'none';
       $('callChips').style.display = 'none';
       $('micRow').style.display = 'none';
       setCallState(label);
-      setTimeout(resetCall, 2200);
+      rejectTimer = setTimeout(resetCall, 2400);
     }
     function resetCall() {
       if (callTimer) return;
+      setAvatarState('ringing');
       $('callBox').classList.add('ringing');
       $('callKicker').textContent = 'INCOMING SECURE TRANSMISSION';
       $('callActions').style.display = 'flex';
@@ -1465,6 +1634,7 @@
       if (document.activeElement !== $('customDays')) $('customDays').value = state.customDays;
       document.querySelectorAll('#rewardGrid .reward-opt').forEach(b => b.classList.toggle('on', state.rewards.includes(b.dataset.r)));
       $('ledgerText').textContent = `선택된 프로토콜: ${durationLabel()} + 보상 ${state.rewards.length}건 활성화됨`;
+      renderStory();
     }
     function setDuration(d) { state.dday = d; renderGoal(); saveState(); }
     function onCustomDays() { state.customDays = $('customDays').value; renderGoal(); saveState(); }
@@ -1544,6 +1714,47 @@
       setVinylUI();
     }
 
+    /* ===== 도파민 레벨 연동 멘토링 스토리라인 ===== */
+    function storyFor(page) {
+      const n = displayName(), b = dopaBucket(), d = state.dopamine;
+      const done = state.missions.filter(m => m.done).length;
+      const dur = durationLabel();
+      const S = {
+        high: {
+          t: '제1장 — 과열',
+          2: `${n}의 화면은 아직 켜져 있다. 도파민 ${d}%. 악마는 문 앞에서 팔짱을 끼고 서 있고, 천사는 창가에서 숨을 고른다. 첫 미션을 끝내기 전엔 아무도 문을 열어 주지 않는다.`,
+          3: `${n}, 밤이 깊어지면 악마가 먼저 전화를 건다. 받지 않으면 그는 한 번 더 걸 것이다. 그리고 두 번째 전화부터는 훨씬 다정하지 않다.`,
+          4: `계약서에 서명하기 전에 숫자부터 보자. 도파민 ${d}%. ${n}, 네가 줄여야 할 건 시간이 아니라 습관이야. 기간은 ${dur}. 이 숫자가 내려가는 만큼 결말도 바뀐다.`,
+          5: `에필로그는 아직 쓰이지 않았다. ${n}의 아카이브에는 지금 ${done}개의 기록뿐. 과열된 밤일수록 첫 페이지가 가장 선명하게 남는다.`
+        },
+        mid: {
+          t: '제2장 — 균열',
+          2: `${n}, 도파민 ${d}%. 화면 속 세계에 금이 가기 시작했다. 악마는 한 걸음 물러서고, 천사는 처음으로 미소를 짓는다. 지금이 흐름을 바꿀 수 있는 유일한 틈이야.`,
+          3: `통화가 연결되는 순간 악마의 목소리는 한 톤 낮아진다. ${n}, 그건 화가 난 게 아니라 네 대답을 기대한다는 신호야.`,
+          4: `도파민 ${d}%, 기간 ${dur}. ${n}, 어중간한 지점이 가장 위험해. 여기서 서명하면 이야기는 되돌릴 수 없는 방향으로 흐르기 시작한다.`,
+          5: `${n}의 아카이브에 ${done}개의 기록이 쌓였다. 금이 간 틈으로 빛이 새어 들어오고 있다. 다음 페이지를 넘길지는 네가 정해.`
+        },
+        low: {
+          t: '제3장 — 정적',
+          2: `${n}, 도파민 ${d}%. 소음이 가라앉았다. 악마도 천사도 말을 아낀다. 이 정적은 네가 만든 것이고, 이 정적 속에서만 보이는 것이 있다.`,
+          3: `이번 통화에서 악마는 평소보다 말이 적을 것이다. ${n}, 그는 네게 더 가르칠 게 없다는 걸 인정하기 싫어서 그러는 거야.`,
+          4: `도파민 ${d}%. 안정된 상태에서 하는 서명이 가장 오래간다. ${n}, ${dur} 동안 이 정적을 지켜 내면 이 이야기는 해피엔딩이 된다.`,
+          5: `${n}의 아카이브에 ${done}개의 기록. 정적 속에서 쓴 페이지는 가장 오래 남는다. 이 ZINE의 주인공이 누구인지는 말하지 않아도 알지.`
+        }
+      };
+      return { k: `STORY // ${S[b].t} // DOPAMINE ${d}%`, t: S[b][page] };
+    }
+    function renderStory() {
+      [2, 3, 4, 5].forEach(p => {
+        const el = $('story' + p);
+        if (!el) return;
+        const st = storyFor(p);
+        el.innerHTML = '<div class="story-k"></div><div class="story-t"></div>';
+        el.children[0].textContent = st.k;
+        el.children[1].textContent = st.t;
+      });
+    }
+
     /* ===== Render ===== */
     function renderAll() {
       $('userText').textContent = state.name ? state.name.toUpperCase() : 'GUEST';
@@ -1565,6 +1776,23 @@
       saveState();
     }
     $('userNameInput').addEventListener('input', () => setName($('userNameInput').value));
+    function initTilt() {
+      try {
+        document.querySelectorAll('.persona, .mcard, .bpage, .panel').forEach(el => el.classList.add('tarot'));
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.querySelectorAll('.tarot').forEach(el => {
+          el.addEventListener('pointermove', e => {
+            if (e.pointerType === 'touch') return;
+            const r = el.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+            el.style.transform = `perspective(900px) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 9).toFixed(2)}deg) translateZ(16px)`;
+            el.style.setProperty('--gx', ((px + 0.5) * 100).toFixed(0) + '%');
+            el.style.setProperty('--gy', ((py + 0.5) * 100).toFixed(0) + '%');
+          });
+          el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+        });
+      } catch (err) { console.error('tilt init failed', err); }
+    }
     function flipRing(r) {
       r.classList.remove('flip'); void r.offsetWidth; r.classList.add('flip');
       setTimeout(() => r.classList.remove('flip'), 520);
@@ -1580,6 +1808,7 @@
       } catch (err) { console.error('rings init failed', err); }
     }
     initRings();
+    initTilt();
     updateSoundUI();
     applyMode();
     go(1);
