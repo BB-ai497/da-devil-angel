@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="devil">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&amp;A — Devil &amp; Angel DUAL ZINE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    /* 오류 진단 배너: 화면이 비어 보일 때 원인을 화면에 직접 표시 */
+    (function () {
+      function show(msg) {
+        try {
+          var d = document.getElementById('daErr');
+          if (!d) {
+            d = document.createElement('div');
+            d.id = 'daErr';
+            d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:999;background:#6B0014;color:#fff;font:12px/1.5 monospace;padding:10px 14px;white-space:pre-wrap';
+            (document.body || document.documentElement).appendChild(d);
+          }
+          d.textContent += msg + '\n';
+        } catch (e) {}
+      }
+      window.addEventListener('error', function (e) { show('[JS ERROR] ' + e.message + ' (line ' + e.lineno + ')'); });
+      window.addEventListener('unhandledrejection', function (e) { show('[PROMISE] ' + (e.reason && e.reason.message || e.reason)); });
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-void: #000000;
+      --charcoal: #0D0D0D;
+      --charcoal-2: #141414;
+      --ink-pure: #FFFFFF;
+      --ink-soft: #C9C9D1;
+      --line-faint: rgba(255, 255, 255, 0.16);
+      --burgundy: #6B0014;
+      --burgundy-line: #A3142E;
+      --gold: #D4AF37;
+      --silver: #E6F0FA;
+      --rose-gold: #E8C5C8;
+      --accent: var(--gold);
+      --accent-line: var(--burgundy-line);
+      --accent-fill: var(--burgundy);
+      --switch-duration: 500ms;
+    }
+    html[data-mode="angel"] {
+      --accent: var(--silver);
+      --accent-line: var(--rose-gold);
+      --accent-fill: #2b2326;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--ink-pure);
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; color: inherit; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    svg.ic { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.12em; }
+
+    .shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 clamp(16px, 4vw, 44px);
+      position: relative;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, transparent calc(25% - 1px), rgba(255,255,255,.04) 25%, transparent calc(25% + 1px)),
+        linear-gradient(to right, transparent calc(75% - 1px), rgba(255,255,255,.04) 75%, transparent calc(75% + 1px));
+    }
+
+    /* ---------- Header / step nav ---------- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 18px 0; border-bottom: 1px solid var(--line-faint);
+    }
+    .brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.4rem; letter-spacing: .16em; }
+    .stepnav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stepnav button {
+      font-family: 'IBM Plex Mono', monospace; font-size: .66rem; letter-spacing: .1em;
+      background: transparent; border: 1px solid var(--line-faint); padding: 7px 12px; cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease;
+    }
+    .stepnav button:hover { border-color: var(--ink-pure); }
+    .stepnav button.on { border-color: var(--accent); color: var(--accent); }
+    .status { font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .12em; color: var(--ink-soft); display: flex; gap: 14px; align-items: center; }
+    .status strong { color: var(--ink-pure); }
+    .mode-toggle { background: transparent; border: 1px solid var(--accent-line); padding: 6px 12px; font-family: 'IBM Plex Mono', monospace; font-size: .64rem; letter-spacing: .12em; cursor: pointer; }
+    .mode-toggle:hover { background: var(--accent-fill); }
+
+    main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: clamp(24px, 5vh, 56px) 0; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .35s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .kicker { font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .2em; color: var(--ink-soft); }
+    .rule-title { display: flex; align-items: center; justify-content: center; gap: 18px; font-family: 'IBM Plex Mono', monospace; font-size: .72rem; letter-spacing: .24em; color: var(--gold); }
+    .rule-title::before, .rule-title::after { content: ''; width: 60px; height: 1px; background: var(--burgundy-line); }
+
+    .btn {
+      background: transparent; color: var(--ink-pure); border: 1px solid var(--line-faint);
+      padding: 13px 22px; font-family: 'IBM Plex Mono', monospace; font-size: .76rem; font-weight: 500; letter-spacing: .14em; cursor: pointer;
+      transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn:hover { border-color: var(--ink-pure); }
+    .btn.solid { background: var(--ink-pure); color: #000; border-color: var(--ink-pure); font-weight: 600; }
+    .btn.solid:hover { background: #000; color: var(--ink-pure); }
+    .btn.devil { border-color: var(--burgundy-line); color: var(--ink-pure); }
+    .btn.devil:hover { background: var(--burgundy); }
+    .btn.angel { border-color: var(--silver); color: var(--silver); }
+    .btn.angel:hover { background: rgba(230,240,250,.12); }
+    .btn.crimson { background: var(--burgundy); border-color: var(--burgundy-line); }
+    .btn.crimson:hover { background: var(--burgundy-line); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* ---------- Page 01 ---------- */
+    .p1-head { text-align: center; }
+    .p1-title { font-family: 'Playfair Display', serif; font-size: clamp(4rem, 14vw, 7.5rem); font-weight: 500; line-height: 1; margin: 18px 0 20px; }
+    .p1-form { max-width: 520px; margin: 34px auto 0; text-align: center; }
+    .p1-form p { font-size: .88rem; color: var(--ink-soft); margin-bottom: 14px; letter-spacing: .06em; }
+    .p1-row { display: flex; gap: 10px; }
+    .name-input {
+      flex: 1; min-width: 0; background: var(--charcoal); border: 1px solid var(--line-faint); color: var(--ink-pure);
+      font-size: 1rem; padding: 0 18px; height: 54px; outline: none; transition: border-color .2s ease;
+    }
+    .name-input:focus { border-color: var(--ink-pure); }
+    .name-input::placeholder { color: rgba(255,255,255,.4); }
+    .error-msg { min-height: 1.3em; margin-top: 10px; font-size: .82rem; color: var(--rose-gold); }
+
+    .p1-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; margin-top: 40px; align-items: stretch; }
+    .persona { background: var(--charcoal); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; border: 1px solid transparent; transition: border-color .25s ease; }
+    .persona.sel.devil-p { border-color: var(--burgundy-line); }
+    .persona.sel.angel-p { border-color: var(--silver); }
+    .persona .tag { font-family: 'IBM Plex Mono', monospace; font-size: .66rem; letter-spacing: .2em; margin-bottom: 8px; }
+    .persona .tag.d { color: var(--gold); }
+    .persona .tag.a { color: var(--silver); text-align: right; }
+    .persona .art { align-self: center; width: 240px; max-width: 100%; aspect-ratio: 3/4; border: 1px solid var(--line-faint); background: #000; display: flex; align-items: center; justify-content: center; }
+    .persona .art svg { width: 94%; height: 94%; }
+    .persona h3 { font-size: 1.5rem; font-weight: 500; margin: 22px 0 8px; }
+    .persona p { font-size: .88rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 20px; flex: 1; }
+    .persona .btn { width: 100%; padding: 18px; }
+    .persona.devil-p h3, .persona.devil-p p { text-align: right; }
+    .p1-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+    .asterisk { width: 100px; height: 100px; border-radius: 50%; border: 1px solid var(--accent-line); display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: var(--accent); }
+    .p1-center .kicker { letter-spacing: .26em; }
+    .p1-center p { font-size: .92rem; line-height: 1.7; }
+
+    /* ---------- Shared page head ---------- */
+    .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--line-faint); margin-bottom: 28px; font-family: 'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing: .12em; color: var(--ink-soft); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-line); margin-right: 8px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 500; margin-bottom: 8px; }
+    .page-lead { color: var(--ink-soft); font-size: .92rem; line-height: 1.7; margin-bottom: 26px; max-width: 620px; }
+
+    /* ---------- Page 02: binder ---------- */
+    .binder { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; background: #050505; border: 1px solid var(--line-faint); border-radius: 8px; min-height: 480px; }
+    .bpage { padding: clamp(20px, 3vw, 34px); display: flex; flex-direction: column; gap: 18px; }
+    .bpage h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 500; }
+    .rings { display: flex; flex-direction: column; justify-content: space-around; align-items: center; border-left: 1px solid rgba(255,255,255,.06); border-right: 1px solid rgba(255,255,255,.06); background: linear-gradient(90deg, #000, #0d0d0d 50%, #000); padding: 24px 0; }
+    .ring {
+      width: 74px; height: 26px; border-radius: 13px;
+      background: linear-gradient(180deg, #f4f4f6 0%, #8c8c94 38%, #2b2b30 60%, #b9b9c0 100%);
+      box-shadow: 0 3px 8px rgba(0,0,0,.9), inset 0 1px 1px rgba(255,255,255,.7);
+      position: relative; transform: perspective(200px) rotateY(0deg);
+    }
+    .ring::after { content: ''; position: absolute; inset: 6px 12px; border-radius: 8px; background: #000; box-shadow: inset 0 1px 3px rgba(0,0,0,.9); }
+    .meter { height: 10px; border: 1px solid var(--line-faint); background: #000; position: relative; }
+    .meter > span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--burgundy), var(--burgundy-line)); width: 78%; transition: width .5s ease; }
+    .meter-row { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .1em; color: var(--ink-soft); margin-bottom: 8px; }
+    .quote { border-left: 2px solid var(--burgundy-line); padding: 6px 0 6px 16px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.25rem; line-height: 1.55; min-height: 4.6em; }
+    .missions { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .mission { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line-faint); background: var(--charcoal); cursor: pointer; text-align: left; width: 100%; }
+    .mission:hover { border-color: var(--ink-pure); }
+    .mission .box { flex: none; width: 18px; height: 18px; border: 1px solid var(--ink-soft); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: transparent; }
+    .mission.done .box { border-color: var(--silver); color: var(--silver); }
+    .mission.done .label { text-decoration: line-through; color: var(--ink-soft); }
+    .mission .label { flex: 1; font-size: .9rem; }
+    .mission .ts { font-family: 'IBM Plex Mono', monospace; font-size: .62rem; color: var(--rose-gold); }
+    .halo-row { display: flex; align-items: center; gap: 14px; color: var(--rose-gold); font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .1em; }
+    .halo-row svg { width: 44px; height: 44px; }
+    .halo-row.sealed { color: var(--silver); }
+    .hint { font-size: .8rem; color: var(--rose-gold); min-height: 1.2em; }
+    .jump-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+    /* ---------- Page 03: modals ---------- */
+    .p3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; padding-top: 10px; }
+    .mcard { position: relative; background: var(--charcoal); border: 1px solid var(--burgundy-line); border-radius: 10px; padding: 26px 22px 18px; }
+    .mcard .mtag { position: absolute; top: -10px; left: 24px; background: #000; border: 1px solid var(--burgundy-line); padding: 2px 12px; font-family: 'IBM Plex Mono', monospace; font-size: .6rem; letter-spacing: .12em; color: var(--rose-gold); }
+    .mcard h3 { font-family: 'Noto Sans KR', sans-serif; font-weight: 500; font-size: 1.45rem; color: var(--rose-gold); display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+    .mcard h3 svg { flex: none; font-size: 1.4rem; }
+    .mcard p.desc { color: var(--ink-soft); font-size: .9rem; line-height: 1.65; margin-bottom: 18px; }
+    .mbody { border: 1px solid var(--line-faint); background: #000; padding: 18px; min-height: 200px; display: flex; flex-direction: column; justify-content: center; }
+    .mfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-faint); font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .08em; color: var(--ink-soft); }
+    .linkbtn { background: none; border: none; color: var(--rose-gold); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .08em; display: inline-flex; gap: 6px; align-items: center; }
+    .linkbtn:hover { color: var(--ink-pure); }
+    .stamp { align-self: center; text-align: center; border: 1px solid var(--rose-gold); padding: 18px 26px; color: var(--rose-gold); transform: rotate(-3deg); font-family: 'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing: .14em; }
+    .stamp svg { display: block; margin: 0 auto 8px; font-size: 1.8rem; }
+    .stamp.hit { animation: stampHit .35s cubic-bezier(.2,1.4,.4,1) both; }
+    @keyframes stampHit { from { transform: rotate(-3deg) scale(1.6); opacity: 0; } to { transform: rotate(-3deg) scale(1); opacity: 1; } }
+    .qtext { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.2rem; line-height: 1.55; }
+    .qnote { border-top: 1px solid var(--line-faint); margin-top: 18px; padding-top: 12px; font-size: .74rem; color: var(--rose-gold); line-height: 1.7; }
+    .call { text-align: center; }
+    .call .avatar { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--burgundy-line); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--rose-gold); }
+    .call.ringing .avatar { animation: ring 1s ease-in-out infinite; }
+    @keyframes ring { 0%,100% { box-shadow: 0 0 0 0 rgba(163,20,46,.7); } 50% { box-shadow: 0 0 0 12px rgba(163,20,46,0); } }
+    .call .kicker { color: var(--ink-soft); font-size: .62rem; }
+    .call .line { font-size: 1.05rem; margin: 8px 0 14px; min-height: 1.5em; }
+    .call .actions { display: flex; gap: 10px; }
+    .call .actions .btn { flex: 1; padding: 10px; font-size: .72rem; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+    .chip { background: transparent; border: 1px solid var(--rose-gold); color: var(--rose-gold); padding: 6px 12px; font-size: .78rem; cursor: pointer; border-radius: 99px; }
+    .chip:hover { background: var(--burgundy); color: #fff; }
+    .log { margin-top: 12px; text-align: left; font-size: .8rem; color: var(--ink-soft); display: flex; flex-direction: column; gap: 6px; max-height: 110px; overflow-y: auto; }
+    .log .me { color: var(--silver); text-align: right; }
+    .log .dv { color: var(--gold); }
+
+    /* ---------- Page 04 ---------- */
+    .section-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 34px 0 16px; }
+    .section-label h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 500; color: var(--gold); }
+    .section-label span { font-family: 'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing: .16em; color: var(--ink-soft); }
+    .proto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .proto, .reward-opt { position: relative; text-align: left; background: var(--charcoal); border: 1px solid var(--line-faint); padding: 20px; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+    .proto:hover, .reward-opt:hover { border-color: var(--ink-pure); }
+    .proto.on, .reward-opt.on { border-color: var(--gold); background: #15120a; }
+    .proto .pt { font-family: 'IBM Plex Mono', monospace; font-size: .66rem; letter-spacing: .12em; color: var(--ink-soft); }
+    .proto .radio { position: absolute; top: 16px; right: 16px; width: 18px; height: 18px; border: 1px solid var(--ink-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .proto.on .radio { border-color: var(--gold); }
+    .proto.on .radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .proto .big { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin: 28px 0 4px; }
+    .proto .sub { color: var(--ink-soft); font-size: .86rem; }
+    .custom-input { margin-top: 18px; display: none; gap: 10px; align-items: center; }
+    .custom-input.show { display: flex; }
+    .custom-input input { width: 120px; background: var(--charcoal); border: 1px solid var(--line-faint); color: var(--ink-pure); padding: 10px 12px; font-size: 1rem; outline: none; }
+    .custom-input input:focus { border-color: var(--gold); }
+    .reward-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .reward-opt { min-height: 190px; }
+    .reward-opt .chk { position: absolute; top: 16px; right: 16px; width: 18px; height: 18px; border: 1px solid var(--ink-soft); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: transparent; }
+    .reward-opt.on .chk { border-color: var(--gold); background: var(--gold); color: #000; }
+    .reward-opt .pt { font-family: 'IBM Plex Mono', monospace; font-size: .66rem; letter-spacing: .12em; color: var(--ink-soft); }
+    .reward-opt h4 { font-size: 1.15rem; margin: 22px 0 8px; font-weight: 700; }
+    .reward-opt p { font-size: .84rem; line-height: 1.65; color: var(--ink-soft); }
+    .ledger { margin-top: 34px; border: 1px solid var(--line-faint); background: var(--charcoal); padding: 20px 22px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .ledger .kicker { color: var(--gold); margin-bottom: 6px; }
+    .ledger .r { text-align: right; }
+    .exec { width: 100%; margin-top: 22px; padding: 22px; font-size: .84rem; }
+
+    /* ---------- Page 05 ---------- */
+    .p5-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
+    .scrap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .scrap { background: var(--charcoal); border: 1px solid var(--line-faint); padding: 12px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .scrap:nth-child(odd) { transform: rotate(-.8deg); }
+    .scrap:nth-child(even) { transform: rotate(.7deg); }
+    .scrap .meta { font-family: 'IBM Plex Mono', monospace; font-size: .58rem; letter-spacing: .1em; color: var(--rose-gold); }
+    .scrap .txt { font-size: .86rem; line-height: 1.5; }
+    .scrap.empty { border-style: dashed; color: var(--ink-soft); align-items: center; justify-content: center; text-align: center; font-size: .78rem; }
+    .panel { background: var(--charcoal); border: 1px solid var(--line-faint); padding: 22px; }
+    .panel h3 { font-family: 'Playfair Display', serif; font-weight: 500; font-size: 1.3rem; margin-bottom: 14px; }
+    .book-stage { perspective: 900px; height: 210px; display: flex; align-items: center; justify-content: center; }
+    .book { width: 130px; height: 180px; position: relative; transform-style: preserve-3d; transform: rotateY(-28deg) rotateX(6deg); transition: transform .8s ease; background: linear-gradient(135deg, #000 0%, var(--burgundy) 100%); border: 1px solid var(--gold); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: 14px 10px 24px rgba(0,0,0,.9); }
+    .book:hover { transform: rotateY(-8deg) rotateX(2deg); }
+    .book::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; background: #1a1a1a; transform-origin: right; transform: rotateY(-90deg); }
+    .book b { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); letter-spacing: .1em; }
+    .book small { font-family: 'IBM Plex Mono', monospace; font-size: .52rem; letter-spacing: .14em; color: var(--ink-pure); margin-top: 6px; }
+    .vinyl-wrap { display: flex; gap: 18px; align-items: center; }
+    .vinyl { flex: none; width: 120px; height: 120px; border-radius: 50%; background: repeating-radial-gradient(circle at center, #0b0b0b 0 2px, #1b1b1b 3px 4px); border: 1px solid var(--line-faint); position: relative; }
+    .vinyl::after { content: ''; position: absolute; inset: 40px; border-radius: 50%; background: var(--burgundy); border: 1px solid var(--gold); }
+    .vinyl.spin { animation: spin 3s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .vinfo { flex: 1; min-width: 0; }
+    .vinfo .t { font-size: .95rem; margin-bottom: 4px; }
+    .vinfo .s { font-family: 'IBM Plex Mono', monospace; font-size: .64rem; letter-spacing: .1em; color: var(--gold); margin-bottom: 12px; }
+    .vbar { height: 3px; background: var(--line-faint); margin-bottom: 12px; }
+    .vbar > span { display: block; height: 100%; width: 0%; background: var(--gold); }
+
+    .ctx { font-family: 'IBM Plex Mono', monospace; font-size: .62rem; letter-spacing: .12em; color: var(--gold); margin-top: -6px; }
+    .micrw { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+    .micrw .btn { padding: 8px 12px; font-size: .68rem; letter-spacing: .08em; }
+    .micrw .btn.live { background: var(--burgundy); border-color: var(--burgundy-line); animation: ring 1s ease-in-out infinite; }
+    .call-text { flex: 1; min-width: 0; background: #000; border: 1px solid var(--line-faint); color: var(--ink-pure); padding: 0 10px; font-size: .82rem; outline: none; }
+    .call-text:focus { border-color: var(--rose-gold); }
+    .mic-status { margin-top: 8px; font-size: .74rem; color: var(--rose-gold); line-height: 1.5; min-height: 1.2em; text-align: left; }
+    .bookcap { text-align: center; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: var(--gold); margin: 6px 0 14px; word-break: break-all; }
+    .rename { display: flex; gap: 8px; align-items: center; }
+    .rename label { font-family: 'IBM Plex Mono', monospace; font-size: .62rem; letter-spacing: .1em; color: var(--ink-soft); white-space: nowrap; }
+    .rename .name-input { height: 38px; font-size: .9rem; }
+    .vinyl .vlabel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.05rem; color: var(--gold); }
+
+    /* ---------- Modal layer (03) ---------- */
+    .mcard { position: relative; z-index: 1; }
+    .mbody[data-modal] { position: relative; cursor: pointer; pointer-events: auto; transition: border-color .2s ease; }
+    .mbody[data-modal]:hover, .mbody[data-modal]:focus-visible { border-color: var(--rose-gold); outline: none; }
+    .mbody[data-modal]::after { content: 'CLICK TO OPEN'; position: absolute; right: 8px; bottom: 6px; font-family: 'IBM Plex Mono', monospace; font-size: .54rem; letter-spacing: .14em; color: var(--rose-gold); }
+    .modal-layer { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.88); padding: 20px; pointer-events: auto; }
+    .modal-layer.open { display: flex; }
+    .modal-box { position: relative; width: min(560px, 100%); max-height: 90vh; overflow: auto; background: var(--charcoal); border: 1px solid var(--burgundy-line); border-radius: 10px; padding: 30px 24px 22px; pointer-events: auto; animation: fadeIn .25s ease both; }
+    .modal-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; background: none; border: 1px solid var(--line-faint); cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+    .modal-x:hover { border-color: var(--ink-pure); }
+    .modal-box .mtag2 { font-family: 'IBM Plex Mono', monospace; font-size: .6rem; letter-spacing: .14em; color: var(--rose-gold); margin-bottom: 10px; }
+    .modal-box h3 { font-weight: 500; font-size: 1.5rem; color: var(--rose-gold); margin-bottom: 10px; }
+    .modal-box .desc { color: var(--ink-soft); font-size: .9rem; line-height: 1.65; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .modal-actions .btn { padding: 10px 16px; font-size: .72rem; }
+
+    .quote.angelq { border-left-color: var(--rose-gold); font-size: 1.05rem; min-height: 3.6em; color: var(--silver); }
+    .ring { cursor: pointer; }
+    .ring.flip { animation: ringFlip .5s ease-in-out; }
+    @keyframes ringFlip { 0% { transform: perspective(200px) rotateY(0); } 50% { transform: perspective(200px) rotateY(72deg); } 100% { transform: perspective(200px) rotateY(0); } }
+    .persona .art svg * { vector-effect: non-scaling-stroke; }
+
+    /* ---------- Footer ---------- */
+    .foot { border-top: 1px solid var(--line-faint); padding: 18px 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; letter-spacing: .06em; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; line-height: 1.7; }
+    .foot .disclaimer { color: var(--ink-pure); font-family: 'Noto Sans KR', sans-serif; font-size: .78rem; }
+
+    /* ---------- 0.5s overlay ---------- */
+    .mental-switch-overlay { position: fixed; inset: 0; z-index: 99; background: #000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 90ms linear; }
+    .mental-switch-overlay.active { opacity: 1; pointer-events: auto; animation: dualFlash var(--switch-duration) cubic-bezier(0.22,1,0.36,1) forwards; }
+    .switch-split { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; position: relative; }
+    .switch-half { height: 100%; display: flex; align-items: center; justify-content: center; border-right: 1px solid rgba(255,255,255,.14); background: #000; }
+    .switch-half.devil-side { color: #ff5a78; }
+    .switch-half.angel-side { color: var(--silver); border-right: none; }
+    .switch-word { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 7vw, 4.2rem); font-weight: 700; letter-spacing: .2em; }
+    .switch-pulse-line { position: absolute; left: 0; right: 0; height: 1px; background: #fff; top: 50%; transform: scaleX(0); opacity: .85; }
+    .mental-switch-overlay.active .switch-pulse-line { animation: scanRule var(--switch-duration) ease-out forwards; }
+    @keyframes dualFlash { 0% { opacity: 0; } 18% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes scanRule { 0% { transform: scaleX(.1); } 50% { transform: scaleX(1); } 100% { transform: scaleX(.2); } }
+
+    @media (max-width: 860px) {
+      .p1-grid, .p3-grid, .p5-grid, .reward-grid { grid-template-columns: 1fr; }
+      .proto-grid { grid-template-columns: 1fr 1fr; }
+      .scrap-grid { grid-template-columns: 1fr 1fr; }
+      .binder { grid-template-columns: 1fr; }
+      .rings { flex-direction: row; padding: 0 24px; height: 52px; border: none; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
+      .ring { transform: rotate(90deg); width: 60px; height: 22px; }
+      .persona.devil-p h3, .persona.devil-p p { text-align: left; }
+      .p1-row { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mental-switch-overlay.active, .mental-switch-overlay.active .switch-pulse-line, .view.active, .vinyl.spin, .call.ringing .avatar, .stamp.hit { animation: none; }
+      .mental-switch-overlay.active { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1px line icon sprite (no emoji) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+      <symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
+      <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zM12 2v20"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+      <symbol id="i-badge" viewBox="0 0 24 24"><path d="m12 2 2.4 1.8 3-.2 1 2.8 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-1 2.8-3-.2L12 22l-2.4-1.8-3 .2-1-2.8-2.5-1.7.9-2.9-.9-2.9 2.5-1.7 1-2.8 3 .2L12 2z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+      <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></symbol>
+      <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 4c-8 0-14 5-14 13l-2 3M20 4c0 8-5 13-13 13M8 13h7"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8L7 4z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+      <symbol id="i-sad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9.5v1M16 9.5v1M8 16c1-1.5 2.4-2 4-2s3 .5 4 2"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="mentalSwitchOverlay" class="mental-switch-overlay" aria-hidden="true">
+    <div class="switch-split">
+      <div class="switch-half devil-side"><span class="switch-word">DEVIL</span></div>
+      <div class="switch-half angel-side"><span class="switch-word">ANGEL</span></div>
+    </div>
+    <div class="switch-pulse-line"></div>
+  </div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">D&amp;A</div>
+      <nav class="stepnav" aria-label="페이지 이동">
+        <button type="button" data-go="1" onclick="go(1)">01 ONBOARDING</button>
+        <button type="button" data-go="2" onclick="go(2)">02 BINDER</button>
+        <button type="button" data-go="3" onclick="go(3)">03 MODALS</button>
+        <button type="button" data-go="4" onclick="go(4)">04 GOAL</button>
+        <button type="button" data-go="5" onclick="go(5)">05 ARCHIVE</button>
+      </nav>
+      <div class="status">
+        <span>USER: <strong id="userText">GUEST</strong></span>
+        <span>MENTAL MODE: <strong id="headerModeText">DEVIL</strong></span>
+        <button type="button" class="mode-toggle" onclick="toggleMode()">SWITCH 0.5s</button>
+        <button type="button" class="mode-toggle" id="soundBtn" onclick="toggleSound()">SOUND: ON</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ PAGE 01 ============ -->
+      <section class="view active" id="view1">
+        <div class="p1-head">
+          <div class="kicker">VOL. 01 — ARCHIVAL MANIFESTO</div>
+          <h1 class="p1-title">D&amp;A</h1>
+          <div class="rule-title">DEVIL &amp; ANGEL — 0.5S LOCKSCREEN HOTLINE</div>
+        </div>
+
+        <form class="p1-form" id="onboardingForm" onsubmit="handleOnboardingSubmit(event)" novalidate>
+          <p>악마와 천사가 당신을 부를 이름이나 닉네임을 입력하세요</p>
+          <div class="p1-row">
+            <input id="userNameInput" class="name-input" type="text" maxlength="24" placeholder="예: 민수" autocomplete="nickname" aria-label="이름 또는 닉네임" />
+            <button type="submit" class="btn">저장 &amp; 입장</button>
+          </div>
+          <div id="errorMsg" class="error-msg" role="alert"></div>
+        </form>
+
+        <div class="p1-grid">
+          <div class="persona devil-p" id="personaDevil">
+            <div class="tag d">01 // THE ABYSS</div>
+            <div class="art">
+              <svg viewBox="0 0 240 320" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="버건디 안감 코트, 가시 왕관, 포슬린 가면의 악마 실루엣">
+                <defs>
+                  <pattern id="liningHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line x1="0" y1="0" x2="0" y2="5" stroke="#A3142E" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <!-- 코트 실루엣과 버건디 안감 -->
+                <g stroke="#A3142E">
+                  <path d="M98 128 C70 134 52 150 46 190 L36 300 L204 300 L194 190 C188 150 170 134 142 128"/>
+                  <path d="M98 128 L120 152 L142 128 L152 180 L140 300 L100 300 L88 180 Z" fill="url(#liningHatch)"/>
+                  <path d="M98 128 L88 180 L100 300 M142 128 L152 180 L140 300"/>
+                  <path d="M62 150 C54 200 52 250 54 298 M178 150 C186 200 188 250 186 298"/>
+                  <path d="M60 252 h26 M154 252 h26"/>
+                </g>
+                <!-- 칼라와 목 -->
+                <g stroke="#EDE7DC">
+                  <path d="M106 104 L104 118 M134 104 L136 118"/>
+                  <path d="M100 114 L94 132 M140 114 L146 132 M100 114 L112 120 L120 152 L128 120 L140 114"/>
+                </g>
+                <!-- 금빛 단추 -->
+                <g stroke="#D4AF37">
+                  <circle cx="120" cy="184" r="2.5"/><circle cx="120" cy="212" r="2.5"/><circle cx="120" cy="240" r="2.5"/>
+                </g>
+                <!-- 얼굴: 왼쪽은 포슬린 가면, 오른쪽은 맨얼굴 -->
+                <g stroke="#EDE7DC">
+                  <path d="M120 46 C96 46 94 74 98 90 C102 104 112 112 120 112 C128 112 138 104 142 90 C146 74 144 46 120 46 Z"/>
+                  <path d="M120 46 L120 112"/>
+                  <path d="M101 66 Q108 61 116 65"/>
+                  <path d="M103 75 Q109 68 115 75"/>
+                  <path d="M101 95 Q111 106 120 99"/>
+                  <ellipse cx="106" cy="86" rx="5" ry="2.5"/>
+                  <path d="M106 51 L110 62 L107 71"/>
+                  <path d="M126 65 L140 63 M128 75 Q134 71 140 75 M122 99 Q130 100 137 95"/>
+                  <path d="M123 78 L121 90 L125 91"/>
+                </g>
+                <!-- 가시 왕관 -->
+                <g stroke="#D4AF37">
+                  <path d="M92 58 Q120 46 148 58"/>
+                  <path d="M92 58 L88 40 L98 51 L100 32 L110 47 L114 26 L122 45 L128 24 L134 45 L142 30 L144 49 L154 42 L148 58"/>
+                </g>
+                <!-- 가시사슬 -->
+                <g stroke="#D4AF37">
+                  <circle cx="58" cy="300" r="3"/><circle cx="182" cy="300" r="3"/>
+                  <path d="M60 302 Q120 334 180 302"/>
+                  <path d="M72 308 l-3 -7 M90 313 l-2 -7 M106 316 l-1 -7 M134 316 l1 -7 M150 313 l2 -7 M168 308 l3 -7"/>
+                </g>
+              </svg>
+            </div>
+            <h3>현실 직시 팩폭</h3>
+            <p>환상을 깨부수고 냉혹한 본질을 마주하는 순간, 불필요한 망설임은 소멸합니다.</p>
+            <button type="button" class="btn devil" onclick="enterHotline('devil')"><svg class="ic"><use href="#i-bolt"/></svg> DEVIL HOTLINE</button>
+          </div>
+
+          <div class="p1-center">
+            <div class="asterisk"><svg class="ic"><use href="#i-asterisk"/></svg></div>
+            <div class="kicker">ONE-TAP EMERGENCY PROTOCOL</div>
+            <p>0.5초 만에 뇌의 과열을 식히는 직통 코칭 핫라인. 심연과 정화 사이에서 균형을 찾으십시오.</p>
+            <button type="button" class="btn" onclick="replaySwitch()">REPLAY 0.5s SWITCH</button>
+          </div>
+
+          <div class="persona angel-p" id="personaAngel">
+            <div class="tag a">02 // ETHER</div>
+            <div class="art">
+              <svg viewBox="0 0 240 320" fill="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="눈을 가린 대리석 정의의 여신상, 칼과 저울, 로즈골드 후광과 깃털">
+                <defs>
+                  <path id="featherShape" d="M0 0 C 7 -12 9 -34 0 -62 C -9 -34 -7 -12 0 0 Z M0 0 L0 -58"/>
+                </defs>
+                <!-- 하얀 깃털 날개 -->
+                <g stroke="#E6F0FA" stroke-opacity=".42">
+                  <use href="#featherShape" transform="translate(104 128) rotate(-155) scale(1.15)"/>
+                  <use href="#featherShape" transform="translate(104 128) rotate(-138) scale(1.45)"/>
+                  <use href="#featherShape" transform="translate(104 128) rotate(-120) scale(1.7)"/>
+                  <use href="#featherShape" transform="translate(104 128) rotate(-102) scale(1.8)"/>
+                  <use href="#featherShape" transform="translate(104 128) rotate(-84) scale(1.6)"/>
+                  <use href="#featherShape" transform="translate(136 128) rotate(155) scale(1.15)"/>
+                  <use href="#featherShape" transform="translate(136 128) rotate(138) scale(1.45)"/>
+                  <use href="#featherShape" transform="translate(136 128) rotate(120) scale(1.7)"/>
+                  <use href="#featherShape" transform="translate(136 128) rotate(102) scale(1.8)"/>
+                  <use href="#featherShape" transform="translate(136 128) rotate(84) scale(1.6)"/>
+                </g>
+                <!-- 로즈골드 후광 -->
+                <g stroke="#E8C5C8">
+                  <ellipse cx="120" cy="22" rx="28" ry="7"/>
+                  <ellipse cx="120" cy="22" rx="22" ry="5" stroke-dasharray="2 3"/>
+                </g>
+                <!-- 두상, 쪽머리, 눈가리개 -->
+                <g stroke="#E6F0FA">
+                  <circle cx="120" cy="38" r="7"/>
+                  <path d="M100 62 Q102 44 120 44 Q138 44 140 62"/>
+                  <path d="M100 62 C98 82 106 96 120 98 C134 96 142 82 140 62"/>
+                  <path d="M99 66 Q120 71 141 66 M99 75 Q120 80 141 75"/>
+                  <path d="M141 70 l11 -7 M141 70 l12 6 M141 70 l8 13"/>
+                  <path d="M120 78 L118 88 L122 88"/>
+                  <path d="M113 92 Q120 95 127 92"/>
+                  <path d="M114 98 L114 110 M126 98 L126 110"/>
+                </g>
+                <!-- 드레이프 가운 -->
+                <g stroke="#E6F0FA">
+                  <path d="M96 112 Q120 120 144 112"/>
+                  <path d="M98 110 C84 132 82 190 74 300 L166 300 C158 190 156 132 142 110"/>
+                  <path d="M104 132 C100 190 96 250 92 300 M112 150 C110 200 108 250 106 300 M120 122 L120 300 M128 150 C130 200 132 250 134 300 M136 132 C140 190 144 250 148 300"/>
+                  <path d="M100 116 L142 210 M106 114 L148 206" stroke="#E8C5C8"/>
+                </g>
+                <!-- 왼손: 저울 -->
+                <g stroke="#E6F0FA">
+                  <path d="M98 118 Q70 120 58 98 M98 126 Q66 130 52 100"/>
+                  <circle cx="55" cy="94" r="3"/>
+                  <path d="M26 86 L84 86"/>
+                  <path d="M26 86 L14 126 M26 86 L38 126 M84 86 L72 126 M84 86 L96 126"/>
+                  <path d="M10 126 Q26 138 42 126 M68 126 Q84 138 100 126"/>
+                </g>
+                <!-- 오른손: 칼 -->
+                <g stroke="#E6F0FA">
+                  <path d="M142 118 Q172 122 184 148 M142 126 Q176 132 190 150"/>
+                  <path d="M170 150 h28 M184 150 V132 M184 148 V298"/>
+                  <circle cx="184" cy="128" r="3.5"/>
+                  <path d="M180 154 V296 L184 306 L188 296 V154"/>
+                </g>
+                <!-- 대좌 -->
+                <g stroke="#E8C5C8">
+                  <path d="M56 304 H184 M66 311 H174"/>
+                </g>
+              </svg>
+            </div>
+            <h3>0.5초 멘탈 정화</h3>
+            <p>고요한 호수 같은 고요함 속에서 흩어진 이성을 단단하게 재정렬합니다.</p>
+            <button type="button" class="btn angel" onclick="enterHotline('angel')"><svg class="ic"><use href="#i-feather"/></svg> ANGEL HOTLINE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 02 ============ -->
+      <section class="view" id="view2">
+        <div class="page-head"><span><span class="dot"></span>ARCHIVE: 02 // BINDER DASHBOARD</span><span id="p2Welcome"></span></div>
+        <div class="binder">
+          <div class="bpage">
+            <div class="kicker">DEVIL PAGE // DARK SIDE</div>
+            <h3>도파민 미터</h3>
+            <div>
+              <div class="meter-row"><span>DOPAMINE LEVEL</span><span id="dopaVal">78%</span></div>
+              <div class="meter"><span id="dopaBar"></span></div>
+            </div>
+            <div class="quote" id="devilQuote"></div>
+            <div class="ctx" id="quoteCtx"></div>
+            <div><button type="button" class="btn crimson" onclick="resetImpulse()"><svg class="ic"><use href="#i-refresh"/></svg> RESET IMPULSE</button></div>
+          </div>
+          <div class="rings" id="ringsBox" title="링을 눌러 보세요">
+            <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          </div>
+          <div class="bpage">
+            <div class="kicker" style="color:var(--silver)">ANGEL PAGE // WHITE SIDE</div>
+            <h3>0.5초 마이크로 미션</h3>
+            <ul class="missions" id="missionList"></ul>
+            <div class="quote angelq" id="angelQuote"></div>
+            <div class="halo-row" id="haloRow">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1"><ellipse cx="24" cy="12" rx="14" ry="5"/><path d="M24 20v22M14 30l10 6 10-6" stroke-dasharray="2 3"/></svg>
+              <span id="haloText">HALO STAMP: PENDING</span>
+            </div>
+            <div class="hint" id="sealHint"></div>
+            <div><button type="button" class="btn angel" onclick="sealBarrier()"><svg class="ic"><use href="#i-shield"/></svg> SEAL BARRIER</button></div>
+          </div>
+        </div>
+        <div class="jump-row">
+          <button type="button" class="btn" onclick="go(3)">모달 &amp; 콜 UI <svg class="ic"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="btn" onclick="go(4)">목표 &amp; 보상 설정 <svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 03 ============ -->
+      <section class="view" id="view3">
+        <div class="page-head"><span><span class="dot"></span>ARCHIVE: 03 // INTERACTIVE MENTAL SHIELD</span><span>SYSTEM ACTIVE [SECURE_LAYER]</span></div>
+        <div class="p3-grid">
+          <div class="mcard">
+            <span class="mtag">MODAL_01 // 0.5S MISSION STAMP</span>
+            <h3>악마의 가시 사슬 절단 <svg class="ic"><use href="#i-scissors"/></svg></h3>
+            <p class="desc">상사의 무례한 압박과 억까가 들어오는 순간, 0.5초 만에 가시 사슬을 끊어내는 하이엔드 라인 스탬프 연출.</p>
+            <div class="mbody" data-modal="stamp" tabindex="0" role="button" aria-label="스탬프 모달 열기"><div class="stamp hit" id="stampBox"><svg class="ic"><use href="#i-badge"/></svg><span id="stampText">MISSION COMPLETED (0.42S)</span></div></div>
+            <div class="mfoot"><span>STATUS: CLEARED</span><button type="button" class="linkbtn" onclick="reStamp()"><svg class="ic"><use href="#i-refresh"/></svg> RE-STAMP</button></div>
+          </div>
+
+          <div class="mcard">
+            <span class="mtag">MODAL_02 // MENTAL SHIELD CARD</span>
+            <h3>사이다 리프레이밍 <svg class="ic"><use href="#i-shield"/></svg></h3>
+            <p class="desc">비합리적인 비판을 즉각적으로 해체하고 자존감을 수호하는 심리적 방어막 레이어.</p>
+            <div class="mbody" data-modal="shield" tabindex="0" role="button" aria-label="방어막 카드 모달 열기">
+              <div class="qtext" id="shieldQuote"></div>
+              <div class="qnote">※ 본 핫라인은 긴급 위기 상담이 아닌 멘탈 방어 및 현실 직시 코칭입니다.</div>
+            </div>
+            <div class="mfoot"><span id="shieldStatus">SHIELD: ACTIVE</span><button type="button" class="linkbtn" onclick="copyQuote()"><svg class="ic"><use href="#i-copy"/></svg> <span id="copyLabel">COPY QUOTE</span></button></div>
+          </div>
+
+          <div class="mcard">
+            <span class="mtag">MODAL_03 // DEVIL'S LIVE CALL</span>
+            <h3 style="color:var(--rose-gold)">악마의 진심 수신 <svg class="ic"><use href="#i-phone"/></svg></h3>
+            <p class="desc">발신자: <b style="color:var(--gold)">악마의 진심 (Devil's Call)</b>. 촌데레 팩폭 직통 라이브 통화 인터페이스.</p>
+            <div class="mbody call ringing" id="callBox">
+              <div class="avatar"><svg class="ic"><use href="#i-sad"/></svg></div>
+              <div class="kicker" id="callKicker">INCOMING SECURE TRANSMISSION</div>
+              <div class="line" id="callLine"></div>
+              <div class="actions" id="callActions">
+                <button type="button" class="btn" onclick="declineCall()">거절하기</button>
+                <button type="button" class="btn crimson" onclick="acceptCall()">통화 받기</button>
+              </div>
+              <div class="chips" id="callChips" style="display:none"></div>
+              <div class="micrw" id="micRow" style="display:none">
+                <button type="button" class="btn" id="micBtn" onclick="toggleMic()"><svg class="ic"><use href="#i-mic"/></svg><span>MIC</span></button>
+                <input id="callText" class="call-text" type="text" maxlength="80" placeholder="직접 입력 후 Enter" aria-label="악마에게 말하기" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCallText();}" />
+                <button type="button" class="btn" onclick="sendCallText()">SEND</button>
+                <button type="button" class="btn" onclick="endCall('ENDED')">종료</button>
+              </div>
+              <div class="mic-status" id="micStatus" aria-live="polite"></div>
+              <div class="log" id="callLog"></div>
+            </div>
+            <div class="mfoot"><span>ENCRYPTION: 256-BIT</span><span id="callState">READY</span></div>
+          </div>
+        </div>
+        <div class="jump-row">
+          <button type="button" class="btn" onclick="go(2)">바인더로</button>
+          <button type="button" class="btn" onclick="go(4)">목표 &amp; 보상 설정 <svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <!-- ============ PAGE 04 ============ -->
+      <section class="view" id="view4">
+        <div class="page-head"><span><span class="dot"></span>ARCHIVE NO. // 084-ZINE &nbsp;&nbsp; SYSTEM: SECURE_PROTOCOL</span><span>STATUS: CONFIGURING</span></div>
+        <div class="kicker">GOAL DURATION &amp; REWARD SELECTOR</div>
+        <h2 class="page-title" style="margin-top:8px">D&amp;A 챌린지 기간 및 보상 설계</h2>
+        <p class="page-lead">시간을 조율하고 대가를 선택하십시오. 어두운 절제 속에서 피어나는 성취의 기록을 위한 아카이브 설정을 시작합니다.</p>
+
+        <div class="section-label"><h2>01. 기간 설정 (D-Day Duration)</h2><span>SELECT ONE PROTOCOL</span></div>
+        <div class="proto-grid" id="protoGrid">
+          <button type="button" class="proto on" data-d="7" onclick="setDuration('7')"><span class="pt">01 // PROTOCOL</span><span class="radio"></span><div class="big">7일</div><div class="sub">스프린트</div></button>
+          <button type="button" class="proto" data-d="14" onclick="setDuration('14')"><span class="pt">02 // PROTOCOL</span><span class="radio"></span><div class="big">14일</div><div class="sub">도파민 리셋</div></button>
+          <button type="button" class="proto" data-d="30" onclick="setDuration('30')"><span class="pt">03 // PROTOCOL</span><span class="radio"></span><div class="big">30일</div><div class="sub">Zine 정규 출판</div></button>
+          <button type="button" class="proto" data-d="custom" onclick="setDuration('custom')"><span class="pt">04 // PROTOCOL</span><span class="radio"></span><div class="big">Custom</div><div class="sub">D-Day 직접 입력</div></button>
+        </div>
+        <div class="custom-input" id="customWrap">
+          <input id="customDays" type="number" min="1" max="365" placeholder="일 수" oninput="onCustomDays()" aria-label="직접 입력 일수" />
+          <span class="mono" style="font-size:.74rem;color:var(--ink-soft)">DAYS (1 – 365)</span>
+        </div>
+
+        <div class="section-label"><h2>02. 보상 설계 (Custom Rewards)</h2><span>MULTIPLE SELECTION ALLOWED</span></div>
+        <div class="reward-grid" id="rewardGrid">
+          <button type="button" class="reward-opt on" data-r="zine" onclick="toggleReward('zine')"><span class="pt">REWARD 01</span><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><h4>실물 &amp; 디지털 DUAL ZINE 잡지 출판</h4><p>스크랩북과 에세이가 담긴 한정판 잡지 실물 배송 및 고해상도 디지털 아카이브 제공.</p></button>
+          <button type="button" class="reward-opt" data-r="video" onclick="toggleReward('video')"><span class="pt">REWARD 02</span><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><h4>30초 성장 숏폼 스토리 영상 생성</h4><p>소소한 미션 성공 순간들과 다크 모노크롬 질감의 스냅샷들을 모아 자동 집계되는 시네마틱 숏폼 렌더링.</p></button>
+          <button type="button" class="reward-opt" data-r="voice" onclick="toggleReward('voice')"><span class="pt">REWARD 03</span><span class="chk"><svg class="ic"><use href="#i-check"/></svg></span><h4>악마의 히든 속마음 칭찬 음성 해금</h4><p>완주 성공 시 차갑지만 매혹적인 악마의 츤데레 진심 음성이 담긴 시크릿 시그널 오디오 파일 해금.</p></button>
+        </div>
+
+        <div class="ledger">
+          <div><div class="kicker">SUMMARY LEDGER</div><div id="ledgerText"></div></div>
+          <div class="r"><div class="kicker">ARCHIVE SECURITY</div><div>AES-256 ENCRYPTED / EDITORIAL READY</div></div>
+        </div>
+        <div class="hint" id="goalHint" style="margin-top:12px"></div>
+        <button type="button" class="btn devil exec" onclick="executeGoal()">[ EXECUTE ] &nbsp; 확정 &amp; D&amp;A 챌린지 시작하기 <svg class="ic"><use href="#i-arrow"/></svg></button>
+      </section>
+
+      <!-- ============ PAGE 05 ============ -->
+      <section class="view" id="view5">
+        <div class="page-head"><span><span class="dot"></span>ARCHIVE: 05 // ARCHIVE CHAMBER</span><span id="p5Goal"></span></div>
+        <h2 class="page-title">아카이브 챔버</h2>
+        <p class="page-lead">완료한 미션이 스크랩북으로 쌓입니다. DUAL ZINE 룩북을 미리 보고, 악마의 통화 바이닐을 재생하세요.</p>
+        <div class="p5-grid">
+          <div>
+            <div class="section-label" style="margin-top:0"><h2>Scrapbook</h2><span id="scrapCount">0 CLEARED</span></div>
+            <div class="scrap-grid" id="scrapGrid"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:22px">
+            <div class="panel">
+              <h3>DUAL ZINE 룩북 프리뷰</h3>
+              <div class="book-stage"><div class="book"><small id="bookUser"></small><b>DUAL ZINE</b><small>VOL. 01</small></div></div>
+              <div class="bookcap" id="bookCap"></div>
+              <div class="rename"><label for="renameInput">NICKNAME</label><input id="renameInput" class="name-input" type="text" maxlength="24" oninput="setName(this.value)" aria-label="닉네임 변경" /></div>
+            </div>
+            <div class="panel">
+              <h3>Devil Call Vinyl</h3>
+              <div class="vinyl-wrap">
+                <div class="vinyl" id="vinyl"><span class="vlabel" id="vinylLabel"></span></div>
+                <div class="vinfo">
+                  <div class="t" id="vinylTitle"></div>
+                  <div class="s" id="vinylState">AUDIO: STOPPED</div>
+                  <div class="vbar"><span id="vinylBar"></span></div>
+                  <button type="button" class="btn" id="vinylBtn" onclick="toggleVinyl()"><svg class="ic"><use href="#i-play"/></svg> <span>PLAY</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="jump-row"><button type="button" class="btn" onclick="go(2)">바인더로</button><button type="button" class="btn" onclick="go(1)">처음으로</button></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="disclaimer">※ 본 기능은 의료·위기 상담이 아닌 일상 멘탈 리프레이밍 전용 도구입니다.</span>
+      <span>D&amp;A EDITORIAL SYSTEM // 100% OBSIDIAN BLACK (#000000)</span>
+    </footer>
+  </div>
+
+  <div class="modal-layer" id="modalLayer" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="D&A 모달">
+      <button type="button" class="modal-x" id="modalClose" aria-label="닫기">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== State ===== */
+    const SWITCH_MS = 500;
+    const STORE_KEY = 'da-state-v1';
+    const DEFAULT_MISSIONS = [
+      { text: '폰 뒤집어 놓기', done: false, ts: null },
+      { text: '깊은 숨 한 번 내쉬기', done: false, ts: null },
+      { text: '물 한 모금 마시기', done: false, ts: null },
+      { text: '어깨 한 번 으쓱하기', done: false, ts: null }
+    ];
+    const state = {
+      name: '', mode: 'devil', page: 1, dopamine: 78, quoteIdx: 0,
+      missions: JSON.parse(JSON.stringify(DEFAULT_MISSIONS)),
+      sealedAt: null, dday: '7', customDays: '', rewards: ['zine'], started: false, sound: true
+    };
+    let isSwitching = false;
+
+    function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) Object.assign(state, JSON.parse(raw));
+      } catch (e) {}
+    }
+
+    /* ===== Helpers ===== */
+    function displayName() { return state.name || '게스트'; }
+    function vocative(name) {
+      const c = name.charCodeAt(name.length - 1);
+      if (c >= 0xAC00 && c <= 0xD7A3) return name + ((c - 0xAC00) % 28 === 0 ? '야' : '아');
+      return name + '야';
+    }
+    function fmtTime(ts) {
+      const d = new Date(ts);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+    }
+    function $(id) { return document.getElementById(id); }
+
+    /* ===== 0.5s dual mental switch (kept) ===== */
+    function triggerDualMentalSwitch(onComplete) {
+      if (isSwitching) return;
+      isSwitching = true;
+      const overlay = $('mentalSwitchOverlay');
+      overlay.classList.remove('active');
+      void overlay.offsetWidth;
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('active');
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        isSwitching = false;
+        if (typeof onComplete === 'function') onComplete();
+      }, SWITCH_MS);
+    }
+    function replaySwitch() { triggerDualMentalSwitch(); }
+
+    function applyMode() {
+      document.documentElement.setAttribute('data-mode', state.mode);
+      $('headerModeText').textContent = state.mode.toUpperCase();
+      $('personaDevil').classList.toggle('sel', state.mode === 'devil');
+      $('personaAngel').classList.toggle('sel', state.mode === 'angel');
+    }
+    function toggleMode() {
+      if (isSwitching) return;
+      sfxHotline();
+      state.mode = state.mode === 'devil' ? 'angel' : 'devil';
+      triggerDualMentalSwitch(() => { applyMode(); renderAll(); saveState(); });
+    }
+
+    /* ===== Navigation ===== */
+    function go(n) {
+      stopMic();
+      if (n === 2) setTimeout(sfxRing, 120);
+      state.page = n;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view' + n));
+      document.querySelectorAll('.stepnav button').forEach(b => b.classList.toggle('on', +b.dataset.go === n));
+      renderAll();
+      window.scrollTo(0, 0);
+      saveState();
+    }
+
+    /* ===== Page 01 ===== */
+    function commitName() {
+      const input = $('userNameInput');
+      const err = $('errorMsg');
+      const name = input.value.trim() || state.name;
+      if (!name) {
+        err.textContent = '이름을 입력해 주세요.';
+        input.focus();
+        return false;
+      }
+      err.textContent = '';
+      state.name = name;
+      input.value = name;
+      return true;
+    }
+    function handleOnboardingSubmit(e) {
+      e.preventDefault();
+      if (!commitName()) return;
+      triggerDualMentalSwitch(() => { applyMode(); go(2); });
+    }
+    function enterHotline(mode) {
+      if (!commitName() || isSwitching) return;
+      sfxHotline();
+      state.mode = mode;
+      triggerDualMentalSwitch(() => { applyMode(); go(2); });
+    }
+
+    /* ===== Page 02 ===== */
+    /* 상황별 악마 팩폭 대사 DB: 도파민 게이지(high/mid/low) + 시간대(morning/day/overtime/weekend) */
+    function timeSlot() {
+      const d = new Date(), day = d.getDay(), h = d.getHours();
+      if (day === 0 || day === 6) return 'weekend';
+      if (h >= 5 && h < 11) return 'morning';
+      if (h >= 19 || h < 5) return 'overtime';
+      return 'day';
+    }
+    function dopaBucket() { return state.dopamine >= 65 ? 'high' : (state.dopamine >= 35 ? 'mid' : 'low'); }
+    const SLOT_LABEL = { weekend: '주말', morning: '아침', overtime: '야근', day: '낮' };
+    const BUCKET_LABEL = { high: '도파민 과다', mid: '도파민 보통', low: '도파민 안정' };
+    const Q = (k, f) => ({ k, t: n => f(n, vocative(n)) });
+    const QUOTE_DB = [
+      Q('high', (n, v) => `${v}, 손가락이 먼저 움직이는 건 취향이 아니라 길들여진 거야. 폰 엎어.`),
+      Q('high', (n, v) => `지금 그 스크롤은 네 내일을 헐값에 팔고 있어, ${n}.`),
+      Q('high', (n, v) => `도파민은 빌린 돈이야, ${n}. 이자는 네 집중력으로 받아 간다.`),
+      Q('high', (n, v) => `${v}, 알고리즘은 네 시간을 계산해서 팔아. 넌 손님이 아니라 상품이야.`),
+      Q('mid', (n, v) => `${v}, 반쯤 왔네. 여기서 멈추면 반은 장식이 돼.`),
+      Q('mid', (n, v) => `알림 하나에 흔들리는 거 다 보인다, ${n}. 무음으로 돌려. 지금.`),
+      Q('mid', (n, v) => `의지는 소모품이야, ${v}. 유혹은 시야 밖으로 치워서 아껴 써.`),
+      Q('mid', (n, v) => `${n}, 미션 하나만 더. 어중간한 오늘이 가장 비싼 오늘이야.`),
+      Q('low', (n, v) => `${v}, 이 맑은 머리가 네 진짜 실력이야. 가장 어려운 것부터 건드려.`),
+      Q('low', (n, v) => `흐름이 좋을 때일수록 의심해, ${n}. 방심은 항상 이럴 때 파고들어.`),
+      Q('low', (n, v) => `칭찬은 한 번만 한다, ${v}. 잘하고 있어. 입 다물고 계속해.`),
+      Q('low', (n, v) => `안정된 날엔 큰 걸 꺼내, ${n}. 미뤄 둔 그것 말이야.`),
+      Q('morning', (n, v) => `${v}, 눈 뜨자마자 폰부터 잡았지? 하루의 주도권을 남의 피드에 넘기지 마.`),
+      Q('morning', (n, v) => `아침 10분이 오늘의 서열을 정해, ${n}. 물부터 마시고 시작해.`),
+      Q('morning', (n, v) => `스누즈는 네 편이 아니야, ${v}. 일어나.`),
+      Q('day', (n, v) => `점심 뒤의 나른함은 핑계로 쓰기엔 너무 흔해, ${v}. 오후 한 시간이 승부야.`),
+      Q('day', (n, v) => `회의 중 딴짓, 다 티 나, ${n}. 존재감은 집중에서 나와.`),
+      Q('day', (n, v) => `바쁜 척 말고 중요한 것 하나만 끝내, ${v}.`),
+      Q('overtime', (n, v) => `야근한다고 폰까지 켜 놓고 일하는 척하지 마, ${v}. 끝내고 퇴근해.`),
+      Q('overtime', (n, v) => `이 시간의 억지 버티기는 성실이 아니라 소모야, ${n}. 한 시간만 하고 끊어.`),
+      Q('overtime', (n, v) => `퇴근 후 릴스는 보상이 아니라 도난이야, ${v}. 네 잠을 훔쳐 가.`),
+      Q('weekend', (n, v) => `주말을 침대와 스크롤에 헌납할 거야, ${v}? 10분이라도 밖으로 나가.`),
+      Q('weekend', (n, v) => `쉬는 것과 녹아내리는 건 달라, ${n}. 오늘 하나는 네 것을 만들어.`),
+      Q('weekend', (n, v) => `월요일의 너한테 미안해지고 싶지 않으면 지금 폰 엎어, ${v}.`)
+    ];
+    /* 천사 정화 (Angel Side) */
+    const ANGEL_QUOTES = [
+      n => `나직하게 숨을 삼키세요. 0.5초의 정적만으로도 소음은 당신을 찌르지 못합니다.`,
+      n => `체크 하나, 깃털 하나. 당신의 리듬을 되찾는 가장 선명한 순간입니다.`,
+      n => `${n}님, 서두르지 않아도 됩니다. 고요는 가장 정교한 방어막이니까요.`,
+      n => `오늘의 당신은 이미 충분히 오래 서 있었습니다. 어깨의 힘을 천천히 내려놓으세요.`,
+      n => `소음이 지나갈 때까지 숨 하나만 지켜 주세요. 나머지는 빛이 정리합니다.`,
+      n => `${n}님의 속도는 틀리지 않았습니다. 다만 잠시 쉬어 갈 자격이 있을 뿐이에요.`
+    ];
+    function currentPool() {
+      const s = timeSlot(), b = dopaBucket();
+      return QUOTE_DB.filter(q => q.k === s || q.k === b);
+    }
+    function getDevilQuote() {
+      const pool = currentPool();
+      return pool[state.quoteIdx % pool.length].t(displayName());
+    }
+    function quoteContextLabel() {
+      return `CONTEXT // ${SLOT_LABEL[timeSlot()]} · ${BUCKET_LABEL[dopaBucket()]} · DB ${QUOTE_DB.length}`;
+    }
+    const SHIELD_QUOTES = [
+      '"불쌍한 그 사람의 자격지심에 네 가치와 젊음을 바치지 마."',
+      '"그 말은 네 문제가 아니라, 그 사람의 조급함이 새어 나온 거야."',
+      '"비판은 설계도를 주지만, 비난은 소음만 준다. 소음엔 답장하지 마."',
+      '"상대의 평가는 상대의 취향이야. 네 가치의 감정서가 아니야."',
+      '"분노는 연료다. 그 인간에게 태우지 말고, 네 다음 수에 써라."'
+    ];
+    function renderDashboard() {
+      $('p2Welcome').textContent = `WELCOME, ${displayName().toUpperCase()}`;
+      $('dopaVal').textContent = state.dopamine + '%';
+      $('dopaBar').style.width = state.dopamine + '%';
+      $('devilQuote').textContent = getDevilQuote();
+      $('quoteCtx').textContent = quoteContextLabel();
+      const doneN = state.missions.filter(m => m.done).length;
+      $('angelQuote').textContent = ANGEL_QUOTES[doneN % ANGEL_QUOTES.length](displayName());
+      const ul = $('missionList');
+      ul.innerHTML = '';
+      state.missions.forEach((m, i) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mission' + (m.done ? ' done' : '');
+        b.innerHTML = '<span class="box"><svg class="ic"><use href="#i-check"/></svg></span><span class="label"></span><span class="ts"></span>';
+        b.querySelector('.label').textContent = m.text;
+        b.querySelector('.ts').textContent = m.done ? fmtTime(m.ts) : '';
+        b.onclick = () => toggleMission(i);
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      $('haloRow').classList.toggle('sealed', !!state.sealedAt);
+      $('haloText').textContent = state.sealedAt ? 'HALO STAMP: SEALED ' + fmtTime(state.sealedAt) : 'HALO STAMP: PENDING';
+    }
+    function toggleMission(i) {
+      const m = state.missions[i];
+      m.done = !m.done;
+      m.ts = m.done ? Date.now() : null;
+      if (m.done) sfxStamp();
+      state.dopamine = Math.max(5, Math.min(95, state.dopamine + (m.done ? -12 : 12)));
+      state.sealedAt = null;
+      $('sealHint').textContent = '';
+      renderDashboard();
+      saveState();
+    }
+    function resetImpulse() {
+      state.dopamine = 20;
+      state.quoteIdx = (state.quoteIdx + 1) % 1000;
+      renderDashboard();
+      saveState();
+    }
+    function sealBarrier() {
+      const left = state.missions.filter(m => !m.done).length;
+      if (left > 0) { $('sealHint').textContent = `미션 ${left}개가 남았습니다. 모두 완료하면 방어막이 봉인됩니다.`; return; }
+      state.sealedAt = Date.now();
+      $('sealHint').textContent = '방어막 봉인 완료.';
+      renderDashboard();
+      saveState();
+    }
+
+    /* ===== Page 03 ===== */
+    let stampSec = 0.42;
+    let callTimer = null, callSecs = 0;
+    function renderModals() {
+      const stampLabel = `MISSION COMPLETED (${stampSec.toFixed(2)}S)`;
+      const shieldText = SHIELD_QUOTES[shieldIdx % SHIELD_QUOTES.length];
+      $('stampText').textContent = stampLabel;
+      $('shieldQuote').textContent = shieldText;
+      $('shieldStatus').textContent = 'SHIELD: ' + (shieldOn ? 'ACTIVE' : 'INACTIVE');
+      const ms = $('mStampText'); if (ms) ms.textContent = stampLabel;
+      const mq = $('mShieldQuote'); if (mq) mq.textContent = shieldText;
+      const mt = $('mToggle'); if (mt) mt.textContent = 'SHIELD: ' + (shieldOn ? 'ON' : 'OFF');
+      if (!callTimer) {
+        $('callLine').textContent = `"${vocative(displayName())}, 통화 가능해?"`;
+      }
+    }
+    function reStamp() {
+      stampSec = 0.3 + Math.random() * 0.2;
+      sfxStamp();
+      ['stampBox', 'mStampBox'].forEach(id => {
+        const el = $(id);
+        if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+      });
+      renderModals();
+    }
+    function copyQuote() {
+      const text = $('shieldQuote').textContent;
+      const done = () => { $('copyLabel').textContent = 'COPIED'; setTimeout(() => $('copyLabel').textContent = 'COPY QUOTE', 1400); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, done); return; }
+      } catch (e) {}
+      done();
+    }
+    /* ===== Sound engine (Web Audio API): 합성 사운드 디렉팅 ===== */
+    let actx = null;
+    function audio() {
+      if (!state.sound) return null;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        return actx;
+      } catch (e) { return null; }
+    }
+    function master(c) {
+      if (c._m) return c._m;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+      const g = c.createGain(); g.gain.value = 0.9;
+      comp.connect(g); g.connect(c.destination);
+      c._m = comp;
+      return comp;
+    }
+    function reverbOf(c) {
+      if (c._rev) return c._rev;
+      const len = Math.floor(c.sampleRate * 1.6);
+      const buf = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      const conv = c.createConvolver(); conv.buffer = buf;
+      const out = c.createGain(); out.gain.value = 0.55;
+      conv.connect(out); out.connect(master(c));
+      c._rev = conv;
+      return conv;
+    }
+    function send(c, node, wet) {
+      node.connect(master(c));
+      if (wet) { const g = c.createGain(); g.gain.value = wet; node.connect(g); g.connect(reverbOf(c)); }
+    }
+    function tone(c, o) {
+      const t = c.currentTime + (o.t0 || 0), dur = o.dur, att = o.attack || 0.01, peak = o.gain || 0.2;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(o.f0, t);
+      if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      if (o.swell) {
+        g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      } else if (o.sustain) {
+        g.gain.exponentialRampToValueAtTime(peak, t + att);
+        g.gain.setValueAtTime(peak, t + dur - 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      } else {
+        g.gain.exponentialRampToValueAtTime(peak, t + att);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      }
+      osc.connect(g); send(c, g, o.wet);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    }
+    function noise(c, o) {
+      const dur = o.dur || 0.1, len = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (o.rev ? i / len : 1 - i / len);
+      const s = c.createBufferSource(); s.buffer = buf;
+      const f = c.createBiquadFilter(); f.type = o.type || 'highpass';
+      const t = c.currentTime + (o.t0 || 0);
+      f.frequency.setValueAtTime(o.f0 || 2000, t);
+      if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + dur);
+      f.Q.value = o.q || 1;
+      const g = c.createGain(); g.gain.value = o.gain || 0.3;
+      s.connect(f); f.connect(g); send(c, g, o.wet);
+      s.start(t);
+    }
+    /* 핫라인 / 모드 스위치: 0.5초 앰비언트 리버스 징글 */
+    function sfxHotline() {
+      const c = audio(); if (!c) return;
+      noise(c, { type: 'bandpass', rev: true, dur: 0.5, f0: 300, f1: 7000, q: 2.5, gain: 0.5, wet: 0.5 });
+      [220, 261.63, 329.63].forEach(f => tone(c, { type: 'sine', f0: f, dur: 0.5, gain: 0.07, swell: true, wet: 0.6 }));
+      tone(c, { type: 'triangle', f0: 1760, f1: 1568, dur: 0.5, gain: 0.03, swell: true, wet: 0.7 });
+      tone(c, { type: 'sine', f0: 1318.5, t0: 0.42, dur: 0.9, gain: 0.12, attack: 0.005, wet: 0.9 });
+      tone(c, { type: 'sine', f0: 1975.5, t0: 0.44, dur: 0.7, gain: 0.06, attack: 0.005, wet: 0.9 });
+      tone(c, { type: 'sine', f0: 55, f1: 40, t0: 0.42, dur: 0.35, gain: 0.25, attack: 0.01 });
+    }
+    /* 미션 완수: 가시사슬 절단음 + 스탬프 타격음 */
+    function sfxStamp() {
+      const c = audio(); if (!c) return;
+      noise(c, { type: 'bandpass', dur: 0.11, f0: 9000, f1: 2200, q: 3, gain: 0.55, wet: 0.15 });
+      tone(c, { type: 'sine', f0: 3150, dur: 0.16, gain: 0.07, attack: 0.002, wet: 0.4 });
+      tone(c, { type: 'sine', f0: 4720, dur: 0.12, gain: 0.05, attack: 0.002, wet: 0.4 });
+      noise(c, { type: 'highpass', t0: 0.08, dur: 0.05, f0: 6000, gain: 0.25 });
+      tone(c, { type: 'sine', f0: 130, f1: 40, t0: 0.17, dur: 0.28, gain: 0.5, attack: 0.003 });
+      noise(c, { type: 'lowpass', t0: 0.17, dur: 0.09, f0: 900, f1: 200, gain: 0.6 });
+      noise(c, { type: 'bandpass', t0: 0.17, dur: 0.05, f0: 2500, q: 0.8, gain: 0.2 });
+      tone(c, { type: 'triangle', f0: 70, t0: 0.17, dur: 0.4, gain: 0.2, wet: 0.3 });
+    }
+    /* 바인더 터치: 금속 링이 '철깍' 넘어가는 마찰음 */
+    function sfxRing() {
+      const c = audio(); if (!c) return;
+      noise(c, { type: 'bandpass', dur: 0.07, f0: 2600, f1: 4200, q: 5, gain: 0.25 });
+      noise(c, { type: 'highpass', t0: 0.065, dur: 0.02, f0: 4500, gain: 0.45 });
+      tone(c, { type: 'sine', f0: 2480, t0: 0.065, dur: 0.1, gain: 0.12, attack: 0.001, wet: 0.25 });
+      tone(c, { type: 'sine', f0: 3720, t0: 0.065, dur: 0.07, gain: 0.07, attack: 0.001 });
+      noise(c, { type: 'highpass', t0: 0.15, dur: 0.025, f0: 3500, gain: 0.55 });
+      tone(c, { type: 'square', f0: 1800, f1: 900, t0: 0.15, dur: 0.04, gain: 0.05, attack: 0.001 });
+      tone(c, { type: 'sine', f0: 1450, t0: 0.15, dur: 0.14, gain: 0.1, attack: 0.001, wet: 0.25 });
+      tone(c, { type: 'sine', f0: 160, f1: 90, t0: 0.15, dur: 0.1, gain: 0.2, attack: 0.002 });
+    }
+    /* 전화 수신 연결음: 클래식 핫라인 "뚜--- 뚜---" (440Hz + 480Hz) */
+    function sfxConnect() {
+      const c = audio(); if (!c) return;
+      noise(c, { type: 'highpass', dur: 0.015, f0: 5000, gain: 0.15 });
+      [0.05, 1.2].forEach(t0 => {
+        [440, 480].forEach(f => tone(c, { type: 'sine', f0: f, t0, dur: 0.95, gain: 0.11, attack: 0.04, sustain: true, wet: 0.35 }));
+      });
+    }
+    function updateSoundUI() { $('soundBtn').textContent = 'SOUND: ' + (state.sound ? 'ON' : 'OFF'); }
+    function toggleSound() {
+      state.sound = !state.sound;
+      updateSoundUI();
+      saveState();
+      if (state.sound) sfxStamp();
+    }
+
+    /* ===== 악마 TTS (Pitch 0.85 / Rate 1.15) ===== */
+    let koVoice = null;
+    function pickVoice() {
+      try { koVoice = speechSynthesis.getVoices().find(v => /ko/i.test(v.lang)) || null; } catch (e) {}
+    }
+    try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
+    function speak(text, onend) {
+      const done = () => { if (onend) { const f = onend; onend = null; f(); } };
+      try {
+        if (!('speechSynthesis' in window)) { done(); return; }
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR'; u.pitch = 0.85; u.rate = 1.15;
+        if (koVoice) u.voice = koVoice;
+        u.onend = done; u.onerror = done;
+        speechSynthesis.speak(u);
+      } catch (e) { done(); }
+    }
+
+    /* ===== 악마 대화 트리 ===== */
+    const START_CHIPS = ['힘들어', '억울해', '피곤해', '도파민 때문에', '5분만 더 볼게'];
+    const KEYWORDS = [
+      ['stall', ['5분', '조금만', '나중에', '내일부터', '이따가', '더 잘', '눕', '미루', '귀찮', '핑계']],
+      ['dopamine', ['도파민', '폰', '유튜브', '릴스', '숏츠', '쇼츠', '스크롤', '게임', '인스타', '틱톡', 'sns']],
+      ['shaken', ['억울', '분하', '화나', '화가', '열받', '짜증', '빡', '부당', '꼰대', '부장', '상사', '팀장', '눈치',
+                  '힘들', '힘드', '버거', '못하겠', '우울', '불안', '포기', '외로', '서러', '눈물', '울고',
+                  '피곤', '피로', '졸려', '졸리', '지쳤', '지쳐', '번아웃', '녹초', '잠이', '잠을']],
+      ['resolve', ['알겠', '끌게', '그만', '할게', '해볼게', '고마워', '고맙', '인정', '맞아', '진짜야']]
+    ];
+
+    /* 3단계 대화: 1차 팩폭 -> 2차 속마음 -> 3차 츤데레 응원 (v = 이름+아/야, n = 이름) */
+    const TSUN = [
+      (n, v) => `어이, ${n}. 솔직히 오늘 버틴 거... 조금 소름 돋게 멋있었다. 이번 한 판은 네가 이겼어. 잘 자.`,
+      (n, v) => `${v}, 인정하긴 싫은데 오늘 네 눈빛은 괜찮았어. 내일도 이 정도만 해. 그럼 내가 할 말이 없어지거든.`,
+      (n, v) => `칭찬 아니야, ${n}. 관찰 결과지. 너는 생각보다 쉽게 부러지지 않아.`,
+      (n, v) => `${v}, 오늘의 승자는 너야. 이긴 사람은 자야 해. 폰은 엎고.`,
+      (n, v) => `...수고했어, ${n}. 한 번만 말한다. 네가 자랑스러워. 끊는다.`
+    ];
+    const DIALOG = {
+      stall: {
+        1: [
+          (n, v) => `${v}, 핑계 대지 마. 작심삼일도 10번 반복하면 한 달이다. 당장 폰 엎어.`,
+          (n, v) => `미루는 건 선택이야, ${n}. 오늘의 네가 내일의 너에게 빚을 떠넘기는 거고, 이자는 늘 내일이 더 비싸.`,
+          (n, v) => `${v}, '내일부터'에는 유통기한이 없어. 그래서 영원히 시작을 못 하는 거야. 지금 90초만 줘.`,
+          (n, v) => `완벽한 타이밍은 오지 않아, ${n}. 오는 건 마감뿐이야.`
+        ],
+        2: [
+          (n, v) => `${v}... 시작이 무서운 거 알아. 못할까 봐가 아니라 잘하고 싶어서잖아. 그 마음까진 나도 부정 못 해.`,
+          (n, v) => `${n}, 네가 게으른 게 아니라는 건 알아. 지친 거지. 그래도 1분. 딱 1분만 내 앞에서 움직여 봐.`,
+          (n, v) => `...너를 몰아붙이는 거, 사실 재미없어. 오늘 하나라도 해내는 걸 보고 싶을 뿐이야, ${v}.`
+        ],
+        3: TSUN
+      },
+      shaken: {
+        1: [
+          (n, v) => `피곤하다고 주저앉지 마, ${v}. 네 젊음과 가치가 고작 5분짜리 도파민에 깎여 나가는 게 진짜 안 억울하냐?`,
+          (n, v) => `어차피 그 꼰대 상사 뇌 속엔 네가 없어. 네 인생에만 네가 있지. ${n}, 네 존엄은 네가 지켜.`,
+          (n, v) => `남들 시선에 너를 맞추지 마. 너는 소모품이 아니라 이 에디토리얼의 주인공이야, ${n}.`,
+          (n, v) => `그 사람의 평가는 그 사람의 취향일 뿐이야, ${v}. 네 가치의 감정서가 아니라고.`,
+          (n, v) => `분노는 연료야, ${v}. 그 인간한테 태우지 말고 네 다음 수에 써.`
+        ],
+        2: [
+          (n, v) => `${v}... 네가 얼마나 오래 버텨왔는지 알아. 말은 차갑게 해도, 그 시간을 모르는 척하진 않아.`,
+          (n, v) => `솔직히 ${n}, 네 잘못이 아니라는 건 처음부터 알고 있었어. 네가 스스로 알아차리길 기다렸을 뿐.`,
+          (n, v) => `${v}, 지치는 건 약해서가 아니라 오래 서 있어서야. 잠깐 기대도 돼. 이번만.`
+        ],
+        3: TSUN
+      },
+      dopamine: {
+        1: [
+          (n, v) => `${v}, 손가락이 먼저 움직이는 건 취향이 아니라 길들여진 거야. 폰 엎어. 지금.`,
+          (n, v) => `그 화면 속엔 네가 원하는 게 없어, ${n}. 있는 건 네 시간을 계산해서 팔아먹는 알고리즘뿐이지.`,
+          (n, v) => `스크롤 한 번에 잃는 건 3초가 아니야, ${v}. 네가 방금 하려던 생각이야.`,
+          (n, v) => `도파민은 빌린 돈이야, ${n}. 이자는 네 집중력으로 받아 간다.`
+        ],
+        2: [
+          (n, v) => `솔직히... 그 화면으로 도망치고 싶었던 거잖아, ${n}. 이유는 말 안 해도 돼. 다만 폰으로 덮지는 마.`,
+          (n, v) => `${v}, 도파민은 위로가 아니라 마취야. 아픈 곳은 그대로 남아 있어. 마취 풀고 직접 마주해.`,
+          (n, v) => `나는 네가 폰 보는 게 싫은 게 아니야, ${n}. 네가 비어 보이는 게 싫은 거지.`
+        ],
+        3: TSUN
+      },
+      general: {
+        1: [
+          (n, v) => `돌려 말하지 마, ${v}. 힘든 건지, 억울한 건지, 피곤한 건지, 폰 때문인지. 한 단어면 돼.`,
+          (n, v) => `변명은 짧을수록 우아해, ${n}. 지금 할 수 있는 단 하나만 말해.`,
+          (n, v) => `징징거리려고 걸었으면 끊는다. 이겨 내려고 걸었으면 계속 말해, ${v}.`
+        ],
+        2: [
+          (n, v) => `${v}... 이 전화를 받았다는 것만으로 절반은 했어. 나머지 절반을 말해 봐.`,
+          (n, v) => `솔직히 ${n}, 털어놓는 거 쉽지 않다는 거 알아. 계속 들어 줄게. 이번만 특별히.`
+        ],
+        3: TSUN
+      }
+    };
+    const STAGE_CHIPS = {
+      1: ['그래도 힘들어', '알겠어, 해볼게', '왜 이렇게 차가워'],
+      2: ['고마워', '진짜야?', '알겠어, 끌게'],
+      3: ['통화 종료', '한 번 더 혼내줘']
+    };
+    let callTalking = false, callStep = 0, callCat = 'general';
+    const shuffleQueues = new Map(), lastIdx = new Map();
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    /* 중복 방지: 풀을 셔플해서 하나씩 소진, 다 쓰면 다시 셔플하되 직전 대사는 연속으로 나오지 않게 처리 */
+    function nextLine(pool) {
+      let q = shuffleQueues.get(pool);
+      if (!q || q.length === 0) {
+        q = shuffle(pool.map((_, i) => i));
+        const last = lastIdx.get(pool);
+        if (pool.length > 1 && q[q.length - 1] === last) {
+          const k = Math.floor(Math.random() * (q.length - 1));
+          const t = q[q.length - 1]; q[q.length - 1] = q[k]; q[k] = t;
+        }
+        shuffleQueues.set(pool, q);
+      }
+      const idx = q.pop();
+      lastIdx.set(pool, idx);
+      return pool[idx];
+    }
+    function classify(text) {
+      const t = text.toLowerCase();
+      for (const [cat, words] of KEYWORDS) {
+        if (words.some(w => t.includes(w.toLowerCase()))) return cat;
+      }
+      return 'fallback';
+    }
+    function addLog(role, text) {
+      const log = $('callLog');
+      const el = document.createElement('div');
+      el.className = role;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+    }
+    function setChips(list) {
+      const chips = $('callChips');
+      chips.style.display = 'flex';
+      chips.innerHTML = '';
+      list.forEach(txt => {
+        const c = document.createElement('button');
+        c.type = 'button'; c.className = 'chip'; c.textContent = txt;
+        c.onclick = () => userSays(txt);
+        chips.appendChild(c);
+      });
+    }
+    function callClock() { return String(Math.floor(callSecs / 60)).padStart(2, '0') + ':' + String(callSecs % 60).padStart(2, '0'); }
+    function refreshCallState() { if (callTimer) setCallState(callTalking ? 'DEVIL SPEAKING' : 'CONNECTED ' + callClock()); }
+    function devilReply(line, chips) {
+      addLog('dv', line);
+      $('callLine').textContent = '"' + line + '"';
+      setChips(chips);
+      callTalking = true; refreshCallState();
+      speak(line, () => { callTalking = false; refreshCallState(); });
+    }
+    function userSays(text) {
+      text = (text || '').trim();
+      if (!text || !callTimer) return;
+      addLog('me', text);
+      if (text === '통화 종료') { endCall('ENDED'); return; }
+      const cat = classify(text);
+      if (cat !== 'fallback' && cat !== 'resolve') callCat = cat;
+      if (callStep >= 3) callStep = 0;          // 3단계 한 사이클이 끝났을 때만 새 사이클 시작
+      callStep += 1;                             // 입력할 때마다 1 -> 2 -> 3 으로 계속 진행
+      const stage = callStep;
+      const set = DIALOG[callCat] || DIALOG.general;
+      const n = displayName();
+      const line = nextLine(set[stage])(n, vocative(n));
+      devilReply(line, STAGE_CHIPS[stage]);
+    }
+        function sendCallText() {
+      const input = $('callText');
+      const v = input.value;
+      input.value = '';
+      userSays(v);
+    }
+
+    /* ===== 마이크 음성 인식 (Web Speech API) ===== */
+    let recog = null, micOn = false;
+    function updateMicUI() {
+      const b = $('micBtn');
+      if (!b) return;
+      b.classList.toggle('live', micOn);
+      b.querySelector('span').textContent = micOn ? 'LISTENING' : 'MIC';
+    }
+    function toggleMic() {
+      if (micOn) { stopMic(); return; }
+      const st = $('micStatus');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { st.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 칩이나 텍스트로 답해 주세요.'; return; }
+      try { speechSynthesis.cancel(); } catch (e) {}
+      callTalking = false; refreshCallState();
+      recog = new SR();
+      recog.lang = 'ko-KR'; recog.interimResults = true; recog.continuous = false; recog.maxAlternatives = 1;
+      recog.onstart = () => { micOn = true; updateMicUI(); st.textContent = '듣는 중... 말씀하세요.'; };
+      recog.onresult = e => {
+        let txt = '', fin = false;
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          txt += e.results[i][0].transcript;
+          if (e.results[i].isFinal) fin = true;
+        }
+        st.textContent = '인식: ' + txt;
+        if (fin) { stopMic(); userSays(txt); }
+      };
+      recog.onerror = e => {
+        const map = {
+          'not-allowed': '마이크 권한이 막혀 있습니다. 웹앱(iframe) 환경에서는 브라우저가 차단할 수 있어요. 칩이나 텍스트로 답해 주세요.',
+          'service-not-allowed': '음성 인식 서비스가 허용되지 않았습니다. 칩이나 텍스트로 답해 주세요.',
+          'no-speech': '음성이 들리지 않았어요. 다시 눌러 주세요.',
+          'audio-capture': '마이크를 찾을 수 없습니다.',
+          'network': '음성 인식 네트워크 오류입니다.'
+        };
+        st.textContent = map[e.error] || ('음성 인식 오류: ' + e.error);
+        micOn = false; updateMicUI();
+      };
+      recog.onend = () => { micOn = false; updateMicUI(); };
+      try { recog.start(); } catch (err) { st.textContent = '음성 인식을 시작할 수 없습니다.'; }
+    }
+    function stopMic() {
+      try { if (recog) recog.stop(); } catch (e) {}
+      micOn = false; updateMicUI();
+    }
+
+    /* ===== 통화 수명주기 ===== */
+    function setCallState(label) { $('callState').textContent = label; }
+    function acceptCall() {
+      sfxConnect();
+      $('callBox').classList.remove('ringing');
+      $('callKicker').textContent = 'CONNECTED';
+      $('callActions').style.display = 'none';
+      $('micRow').style.display = 'flex';
+      $('callLog').innerHTML = '';
+      $('micStatus').textContent = '';
+      callStep = 0; callCat = 'general';
+      callSecs = 0; callTalking = false;
+      clearInterval(callTimer);
+      callTimer = setInterval(() => { callSecs++; refreshCallState(); }, 1000);
+      setCallState('CONNECTED 00:00');
+      const first = `${vocative(displayName())}, 받았네. 힘듦, 억울, 피곤, 도파민. 한 단어로 말해 봐. 칩이든 마이크든 상관없어.`;
+      addLog('dv', first);
+      $('callLine').textContent = '"' + first + '"';
+      setChips(START_CHIPS);
+      setTimeout(() => {
+        if (callTimer) { callTalking = true; refreshCallState(); speak(first, () => { callTalking = false; refreshCallState(); }); }
+      }, 2400);
+    }
+    function declineCall() { endCall('DECLINED'); }
+    function endCall(label) {
+      clearInterval(callTimer); callTimer = null;
+      stopMic();
+      callTalking = false;
+      try { speechSynthesis.cancel(); } catch (e) {}
+      $('callBox').classList.remove('ringing');
+      $('callKicker').textContent = label;
+      $('callLine').textContent = label === 'DECLINED' ? '"...다시 걸게."' : '"끊는다."';
+      $('callActions').style.display = 'none';
+      $('callChips').style.display = 'none';
+      $('micRow').style.display = 'none';
+      setCallState(label);
+      setTimeout(resetCall, 2200);
+    }
+    function resetCall() {
+      if (callTimer) return;
+      $('callBox').classList.add('ringing');
+      $('callKicker').textContent = 'INCOMING SECURE TRANSMISSION';
+      $('callActions').style.display = 'flex';
+      $('callChips').style.display = 'none';
+      $('micRow').style.display = 'none';
+      $('micStatus').textContent = '';
+      $('callLog').innerHTML = '';
+      setCallState('READY');
+      renderModals();
+    }
+
+    /* ===== 모달 시스템 (03): 스탬프 / 사이다 방어막 ===== */
+    let shieldIdx = 0, shieldOn = true;
+    function modalHTML(key) {
+      if (key === 'stamp') {
+        return `<div class="mtag2">MODAL_01 // 0.5S MISSION STAMP</div>
+          <h3>악마의 가시 사슬 절단</h3>
+          <p class="desc">상사의 무례한 압박이 들어오는 순간, 0.5초 만에 가시 사슬을 끊어내는 스탬프 연출.</p>
+          <div class="mbody"><div class="stamp hit" id="mStampBox"><svg class="ic"><use href="#i-badge"/></svg><span id="mStampText"></span></div></div>
+          <div class="modal-actions">
+            <button type="button" class="btn crimson" id="mRestamp"><svg class="ic"><use href="#i-refresh"/></svg> RE-STAMP</button>
+            <button type="button" class="btn" id="mClose2">닫기</button>
+          </div>`;
+      }
+      return `<div class="mtag2">MODAL_02 // MENTAL SHIELD CARD</div>
+        <h3>사이다 리프레이밍</h3>
+        <p class="desc">비합리적인 비판을 즉각적으로 해체하고 자존감을 수호하는 심리적 방어막 레이어.</p>
+        <div class="mbody"><div class="qtext" id="mShieldQuote"></div>
+          <div class="qnote">※ 본 기능은 의료·위기 상담이 아닌 일상 멘탈 리프레이밍 전용 도구입니다.</div></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="mCopy"><svg class="ic"><use href="#i-copy"/></svg> COPY QUOTE</button>
+          <button type="button" class="btn" id="mNext"><svg class="ic"><use href="#i-refresh"/></svg> NEXT QUOTE</button>
+          <button type="button" class="btn angel" id="mToggle"></button>
+          <button type="button" class="btn" id="mClose2">닫기</button>
+        </div>`;
+    }
+    function openModal(key) {
+      const layer = $('modalLayer');
+      if (!layer) return;
+      $('modalContent').innerHTML = modalHTML(key);
+      const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+      on('mClose2', closeModal);
+      if (key === 'stamp') {
+        on('mRestamp', reStamp);
+      } else {
+        on('mCopy', () => {
+          copyQuote();
+          const b = $('mCopy');
+          b.lastChild.textContent = ' COPIED';
+          setTimeout(() => { b.lastChild.textContent = ' COPY QUOTE'; }, 1400);
+        });
+        on('mNext', () => { shieldIdx = (shieldIdx + 1) % SHIELD_QUOTES.length; renderModals(); });
+        on('mToggle', () => { shieldOn = !shieldOn; renderModals(); });
+      }
+      layer.classList.add('open');
+      layer.setAttribute('aria-hidden', 'false');
+      if (key === 'stamp') reStamp(); else { sfxStamp(); renderModals(); }
+      try { $('modalClose').focus(); } catch (e) {}
+    }
+    function closeModal() {
+      const layer = $('modalLayer');
+      if (!layer) return;
+      layer.classList.remove('open');
+      layer.setAttribute('aria-hidden', 'true');
+      $('modalContent').innerHTML = '';
+    }
+    function initModals() {
+      try {
+        const layer = $('modalLayer');
+        layer.addEventListener('click', e => { if (e.target === layer) closeModal(); });
+        $('modalClose').addEventListener('click', closeModal);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+        document.querySelectorAll('[data-modal]').forEach(el => {
+          el.addEventListener('click', () => openModal(el.dataset.modal));
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(el.dataset.modal); }
+          });
+        });
+      } catch (err) { console.error('modal init failed', err); }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initModals);
+    else initModals();
+
+    /* ===== Page 04 ===== */
+    const REWARD_NAMES = { zine: 'DUAL ZINE 잡지', video: '30초 숏폼 영상', voice: '악마의 속마음 음성' };
+    function durationLabel() {
+      if (state.dday === 'custom') return state.customDays ? `${state.customDays}일 커스텀` : '커스텀(미입력)';
+      return { '7': '7일 스프린트', '14': '14일 도파민 리셋', '30': '30일 Zine 정규 출판' }[state.dday];
+    }
+    function renderGoal() {
+      document.querySelectorAll('#protoGrid .proto').forEach(b => b.classList.toggle('on', b.dataset.d === state.dday));
+      $('customWrap').classList.toggle('show', state.dday === 'custom');
+      if (document.activeElement !== $('customDays')) $('customDays').value = state.customDays;
+      document.querySelectorAll('#rewardGrid .reward-opt').forEach(b => b.classList.toggle('on', state.rewards.includes(b.dataset.r)));
+      $('ledgerText').textContent = `선택된 프로토콜: ${durationLabel()} + 보상 ${state.rewards.length}건 활성화됨`;
+    }
+    function setDuration(d) { state.dday = d; renderGoal(); saveState(); }
+    function onCustomDays() { state.customDays = $('customDays').value; renderGoal(); saveState(); }
+    function toggleReward(r) {
+      const i = state.rewards.indexOf(r);
+      if (i >= 0) state.rewards.splice(i, 1); else state.rewards.push(r);
+      renderGoal(); saveState();
+    }
+    function executeGoal() {
+      const hint = $('goalHint');
+      if (state.dday === 'custom') {
+        const n = parseInt(state.customDays, 10);
+        if (!(n >= 1 && n <= 365)) { hint.textContent = '커스텀 기간은 1~365일 사이로 입력해 주세요.'; return; }
+      }
+      if (state.rewards.length === 0) { hint.textContent = '보상을 1개 이상 선택해 주세요.'; return; }
+      hint.textContent = '';
+      state.started = true;
+      triggerDualMentalSwitch(() => { go(5); });
+    }
+
+    /* ===== Page 05 ===== */
+    let vinylPlaying = false, vinylPct = 0, vinylTimer = null;
+    function renderArchive() {
+      $('p5Goal').textContent = state.started ? `CHALLENGE: ${durationLabel().toUpperCase()}` : 'CHALLENGE: NOT STARTED';
+      const nm = displayName();
+      const zineTitle = `${nm}'s DUAL ZINE Vol.01`;
+      $('bookUser').textContent = `${nm}'s`;
+      $('bookCap').textContent = zineTitle;
+      $('vinylTitle').textContent = `${zineTitle} — 악마의 진심 통화 녹음`;
+      $('vinylLabel').textContent = nm.charAt(0).toUpperCase();
+      if (document.activeElement !== $('renameInput')) $('renameInput').value = state.name;
+      const done = state.missions.filter(m => m.done);
+      $('scrapCount').textContent = `${done.length} CLEARED`;
+      const grid = $('scrapGrid');
+      grid.innerHTML = '';
+      done.forEach((m, i) => {
+        const d = document.createElement('div');
+        d.className = 'scrap';
+        d.innerHTML = '<div class="meta"></div><div class="txt"></div><div class="meta"></div>';
+        const metas = d.querySelectorAll('.meta');
+        metas[0].textContent = 'NO. ' + String(i + 1).padStart(2, '0');
+        d.querySelector('.txt').textContent = m.text;
+        metas[1].textContent = 'CLEARED ' + fmtTime(m.ts);
+        grid.appendChild(d);
+      });
+      const empties = Math.max(0, 6 - done.length);
+      for (let i = 0; i < empties; i++) {
+        const d = document.createElement('div');
+        d.className = 'scrap empty';
+        d.textContent = '미션 완료 시 여기에 기록됩니다';
+        grid.appendChild(d);
+      }
+    }
+    function setVinylUI() {
+      $('vinyl').classList.toggle('spin', vinylPlaying);
+      $('vinylState').textContent = 'AUDIO: ' + (vinylPlaying ? 'PLAYING' : (vinylPct >= 100 ? 'ENDED' : (vinylPct > 0 ? 'PAUSED' : 'STOPPED')));
+      const btn = $('vinylBtn');
+      btn.querySelector('use').setAttribute('href', vinylPlaying ? '#i-pause' : '#i-play');
+      btn.querySelector('span').textContent = vinylPlaying ? 'PAUSE' : 'PLAY';
+      $('vinylBar').style.width = vinylPct + '%';
+    }
+    function toggleVinyl() {
+      if (vinylPlaying) {
+        vinylPlaying = false; clearInterval(vinylTimer);
+        try { speechSynthesis.cancel(); } catch (e) {}
+      } else {
+        if (vinylPct >= 100) vinylPct = 0;
+        vinylPlaying = true;
+        if (vinylPct === 0) speak(`${vocative(displayName())}, 오늘도 끝까지 해냈네. 별 거 아니라고? 그래도... 잘했어.`);
+        clearInterval(vinylTimer);
+        vinylTimer = setInterval(() => {
+          vinylPct = Math.min(100, vinylPct + 1);
+          if (vinylPct >= 100) { vinylPlaying = false; clearInterval(vinylTimer); }
+          setVinylUI();
+        }, 300);
+      }
+      setVinylUI();
+    }
+
+    /* ===== Render ===== */
+    function renderAll() {
+      $('userText').textContent = state.name ? state.name.toUpperCase() : 'GUEST';
+      renderDashboard();
+      renderModals();
+      renderGoal();
+      renderArchive();
+      setVinylUI();
+    }
+
+    /* ===== Init ===== */
+    loadState();
+    state.page = 1;
+    $('userNameInput').value = state.name || '';
+    function setName(v) {
+      state.name = (v || '').trim();
+      if (document.activeElement !== $('userNameInput')) $('userNameInput').value = state.name;
+      renderAll();
+      saveState();
+    }
+    $('userNameInput').addEventListener('input', () => setName($('userNameInput').value));
+    function flipRing(r) {
+      r.classList.remove('flip'); void r.offsetWidth; r.classList.add('flip');
+      setTimeout(() => r.classList.remove('flip'), 520);
+    }
+    function initRings() {
+      try {
+        const box = $('ringsBox');
+        box.addEventListener('pointerdown', e => {
+          const hit = e.target.closest('.ring');
+          if (hit) { flipRing(hit); sfxRing(); return; }
+          Array.from(box.querySelectorAll('.ring')).forEach((r, i) => setTimeout(() => { flipRing(r); sfxRing(); }, i * 85));
+        });
+      } catch (err) { console.error('rings init failed', err); }
+    }
+    initRings();
+    updateSoundUI();
+    applyMode();
+    go(1);
+  </script>
+</body>
+</html>
